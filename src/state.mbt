@@ -1,0 +1,111 @@
+///|
+/// Text alignment relative to the draw point.
+pub enum TextAlign {
+  Start
+  End
+  Left
+  Right
+  Center
+} derive(Eq)
+
+///|
+pub impl Show for TextAlign with output(self, logger) {
+  match self {
+    Start => logger.write_string("Start")
+    End => logger.write_string("End")
+    Left => logger.write_string("Left")
+    Right => logger.write_string("Right")
+    Center => logger.write_string("Center")
+  }
+}
+
+///|
+/// All `TextAlign` variants, in declaration order. Exposed so that later
+/// tasks (and external callers) have a stable way to enumerate them; also
+/// keeps every constructor reachable from the public API.
+pub fn TextAlign::all() -> Array[TextAlign] {
+  [
+    TextAlign::Start,
+    TextAlign::End,
+    TextAlign::Left,
+    TextAlign::Right,
+    TextAlign::Center,
+  ]
+}
+
+///|
+/// Vertical baseline to which text is anchored.
+pub enum TextBaseline {
+  Alphabetic
+  Top
+  Middle
+  Bottom
+} derive(Eq)
+
+///|
+pub impl Show for TextBaseline with output(self, logger) {
+  match self {
+    Alphabetic => logger.write_string("Alphabetic")
+    Top => logger.write_string("Top")
+    Middle => logger.write_string("Middle")
+    Bottom => logger.write_string("Bottom")
+  }
+}
+
+///|
+/// All `TextBaseline` variants, in declaration order.
+pub fn TextBaseline::all() -> Array[TextBaseline] {
+  [
+    TextBaseline::Alphabetic,
+    TextBaseline::Top,
+    TextBaseline::Middle,
+    TextBaseline::Bottom,
+  ]
+}
+
+///|
+/// Mutable drawing state maintained by `Context`.
+/// Snapshots of this struct are pushed onto a stack by `save`/`restore`.
+pub struct DrawState {
+  mut fill_style : Color
+  mut stroke_style : Color
+  mut line_width : Double
+  mut global_alpha : Double
+  mut transform : Matrix2D
+  mut font : @font.TTFont?
+  mut font_size : Double
+  mut text_align : TextAlign
+  mut text_baseline : TextBaseline
+}
+
+///|
+pub fn DrawState::default() -> DrawState {
+  {
+    fill_style: Color::black(),
+    stroke_style: Color::black(),
+    line_width: 1.0,
+    global_alpha: 1.0,
+    transform: Matrix2D::identity(),
+    font: None,
+    font_size: 10.0,
+    text_align: TextAlign::Start,
+    text_baseline: TextBaseline::Alphabetic,
+  }
+}
+
+///|
+/// Returns a value-copy of the state (for the save-stack).
+/// `font` is copied as a reference because `@font.TTFont` is a struct.
+pub fn DrawState::snapshot(self : DrawState) -> DrawState {
+  {
+    fill_style: self.fill_style,
+    stroke_style: self.stroke_style,
+    line_width: self.line_width,
+    global_alpha: self.global_alpha,
+    transform: self.transform,
+    font: self.font,
+    font_size: self.font_size,
+    text_align: self.text_align,
+    text_baseline: self.text_baseline,
+  }
+}

@@ -1,0 +1,393 @@
+///|
+/// Active edge record used by the scanline rasterizer.
+priv struct Edge {
+  y_top : Int
+  y_bot : Int
+  x : Double
+  dx : Double
+  winding : Int
+}
+
+///|
+fn build_edges(polylines : Array[Array[(Double, Double)]]) -> Array[Edge] {
+  let edges : Array[Edge] = []
+  for line in polylines {
+    if line.length() >= 2 {
+      for i in 0..<(line.length() - 1) {
+        let (x0, y0) = line[i]
+        let (x1, y1) = line[i + 1]
+        if y0 != y1 {
+          let (sy, ey, sx, ex, winding) = if y0 < y1 {
+            (y0, y1, x0, x1, 1)
+          } else {
+            (y1, y0, x1, x0, -1)
+          }
+          let y_top = sy.ceil().to_int()
+          let y_bot = ey.ceil().to_int()
+          if y_top < y_bot {
+            let slope = (ex - sx) / (ey - sy)
+            let x_at_top = sx + slope * (y_top.to_double() - sy)
+            edges.push({ y_top, y_bot, x: x_at_top, dx: slope, winding })
+          }
+        }
+      }
+    }
+  }
+  edges
+}
+
+///|
+/// Fill polylines using non-zero winding. AA off: each pixel is fully covered
+/// (coverage == 256) or not covered at all.
+///
+/// The `aa` parameter is ignored in Task 14. Task 15 supplies the AA variant
+/// via `fill_polylines_aa`.
+pub fn fill_polylines(
+  pixels : FixedArray[Byte],
+  width : Int,
+  height : Int,
+  polylines : Array[Array[(Double, Double)]],
+  color : Color,
+  global_alpha : Double,
+  aa : Bool,
+) -> Unit {
+  if aa {
+    fill_polylines_aa(pixels, width, height, polylines, color, global_alpha)
+    return
+  }
+  let edges = build_edges(polylines)
+  if edges.length() == 0 {
+    return
+  }
+  // Vertical bounds, clipped to the framebuffer.
+  let mut y_min = height
+  let mut y_max = 0
+  for e in edges {
+    if e.y_top < y_min {
+      y_min = e.y_top
+    }
+    if e.y_bot > y_max {
+      y_max = e.y_bot
+    }
+  }
+  if y_min < 0 {
+    y_min = 0
+  }
+  if y_max > height {
+    y_max = height
+  }
+  for y in y_min..<y_max {
+    // Collect active edges and their x intersection at scanline center y+0.5.
+    let active : Array[(Double, Int)] = []
+    for e in edges {
+      if e.y_top <= y && y < e.y_bot {
+        let x_at_center = e.x +
+          e.dx * (y.to_double() + 0.5 - e.y_top.to_double())
+        active.push((x_at_center, e.winding))
+      }
+    }
+    // Sort by x ascending using a small insertion sort (list is short).
+    let n = active.length()
+    for i in 1..<n {
+      let cur = active[i]
+      let mut j = i
+      while j > 0 && active[j - 1].0 > cur.0 {
+        active[j] = active[j - 1]
+        j = j - 1
+      }
+      active[j] = cur
+    }
+    // Walk sorted crossings with non-zero winding accumulation.
+    let mut winding = 0
+    let mut prev_x = 0.0
+    for crossing in active {
+      let (x, w) = crossing
+      if winding != 0 {
+        let x0 = prev_x
+        let x1 = x
+        let ix0 = if x0 < 0.0 { 0 } else { x0.ceil().to_int() }
+        let ix1_d = if x1 > width.to_double() { width.to_double() } else { x1 }
+        let ix1 = ix1_d.ceil().to_int()
+        for x_pix in ix0..<ix1 {
+          let offset = (y * width + x_pix) * 4
+          blend_over(pixels, offset, color, 256, global_alpha)
+        }
+      }
+      winding = winding + w
+      prev_x = x
+    }
+  }
+}
+
+///|
+/// 4×4 supersampled anti-aliased fill. Coverage is accumulated per pixel
+/// across 4 sub-rows × 4 sub-columns (16 samples), then passed to
+/// `blend_over` as an integer 0..=256.
+fn fill_polylines_aa(
+  pixels : FixedArray[Byte],
+  width : Int,
+  height : Int,
+  polylines : Array[Array[(Double, Double)]],
+  color : Color,
+  global_alpha : Double,
+) -> Unit {
+  let edges = build_edges(polylines)
+  if edges.length() == 0 {
+    return
+  }
+  // Vertical bounds clipped to framebuffer.
+  let mut y_min = height
+  let mut y_max = 0
+  for e in edges {
+    if e.y_top < y_min {
+      y_min = e.y_top
+    }
+    if e.y_bot > y_max {
+      y_max = e.y_bot
+    }
+  }
+  if y_min < 0 {
+    y_min = 0
+  }
+  if y_max > height {
+    y_max = height
+  }
+  // Per-row coverage buffer reused across sub-rows.
+  let coverage : FixedArray[Int] = FixedArray::make(width, 0)
+  for y in y_min..<y_max {
+    // Reset coverage row.
+    for i in 0..<width {
+      coverage[i] = 0
+    }
+    // Accumulate coverage from 4 sub-rows, each with 4 sub-columns.
+    for sy in 0..<4 {
+      let sample_y = y.to_double() + (sy.to_double() + 0.5) / 4.0
+      // Collect active edges at this sub-row.
+      let active : Array[(Double, Int)] = []
+      for e in edges {
+        if e.y_top.to_double() <= sample_y && sample_y < e.y_bot.to_double() {
+          let x_at = e.x + e.dx * (sample_y - e.y_top.to_double())
+          active.push((x_at, e.winding))
+        }
+      }
+      // Inline insertion sort (matches AA-off path).
+      let n = active.length()
+      for i in 1..<n {
+        let cur = active[i]
+        let mut j = i
+        while j > 0 && active[j - 1].0 > cur.0 {
+          active[j] = active[j - 1]
+          j = j - 1
+        }
+        active[j] = cur
+      }
+      // Walk crossings, accumulate fractional coverage per pixel in the row.
+      let mut winding = 0
+      let mut prev_x = 0.0
+      for crossing in active {
+        let (x, w) = crossing
+        if winding != 0 {
+          let x0 = if prev_x < 0.0 { 0.0 } else { prev_x }
+          let x1 = if x > width.to_double() { width.to_double() } else { x }
+          if x0 < x1 {
+            // For each integer pixel column overlapped by [x0, x1], compute
+            // the horizontal fraction covered, then convert to coverage
+            // units. Each of the 16 samples per pixel is worth 16 units
+            // (256 / 16), so a fully covered sub-row contributes 64 units.
+            let ix0 = x0.floor().to_int()
+            let ix1 = x1.ceil().to_int()
+            for px in ix0..<ix1 {
+              if px >= 0 && px < width {
+                let left = if x0 > px.to_double() { x0 } else { px.to_double() }
+                let right = if x1 < px.to_double() + 1.0 {
+                  x1
+                } else {
+                  px.to_double() + 1.0
+                }
+                let frac = right - left
+                if frac > 0.0 {
+                  let units = (frac * 64.0 + 0.5).to_int()
+                  coverage[px] = coverage[px] + units
+                }
+              }
+            }
+          }
+        }
+        winding = winding + w
+        prev_x = x
+      }
+    }
+    // Flush row: for each pixel with non-zero coverage, blend using the
+    // accumulated coverage as 0..=256.
+    for px in 0..<width {
+      let c = coverage[px]
+      if c > 0 {
+        let c_clamped = if c > 256 { 256 } else { c }
+        let offset = (y * width + px) * 4
+        blend_over(pixels, offset, color, c_clamped, global_alpha)
+      }
+    }
+  }
+}
+
+///|
+/// Stroke each polyline by expanding it into an offset polygon and filling.
+/// Cap = butt (perpendicular at endpoints), join = miter with a hard miter
+/// limit of 10.0; past the limit, fall back to bevel.
+pub fn stroke_polylines(
+  pixels : FixedArray[Byte],
+  width : Int,
+  height : Int,
+  polylines : Array[Array[(Double, Double)]],
+  color : Color,
+  line_width : Double,
+  global_alpha : Double,
+  aa : Bool,
+) -> Unit {
+  let half_w = line_width * 0.5
+  let miter_limit = 10.0
+  let outlined : Array[Array[(Double, Double)]] = []
+  for line in polylines {
+    if line.length() >= 2 {
+      let left : Array[(Double, Double)] = []
+      let right : Array[(Double, Double)] = []
+      for i in 0..<line.length() {
+        let (x, y) = line[i]
+        // Previous and next vertices (same vertex at the endpoints).
+        let (px, py) = if i == 0 { line[1] } else { line[i - 1] }
+        let (nx, ny) = if i == line.length() - 1 {
+          line[i - 1]
+        } else {
+          line[i + 1]
+        }
+        // Direction of incoming and outgoing segment at this vertex.
+        let (in_dx, in_dy) = if i == 0 {
+          (px - x, py - y)
+        } else {
+          (x - px, y - py)
+        }
+        let (out_dx, out_dy) = if i == line.length() - 1 {
+          (x - nx, y - ny)
+        } else {
+          (nx - x, ny - y)
+        }
+        let in_len = (in_dx * in_dx + in_dy * in_dy).sqrt()
+        let out_len = (out_dx * out_dx + out_dy * out_dy).sqrt()
+        // Left-hand normals (90° CCW rotation of each direction).
+        let in_nx = if in_len == 0.0 { 0.0 } else { -in_dy / in_len }
+        let in_ny = if in_len == 0.0 { 0.0 } else { in_dx / in_len }
+        let out_nx = if out_len == 0.0 { 0.0 } else { -out_dy / out_len }
+        let out_ny = if out_len == 0.0 { 0.0 } else { out_dx / out_len }
+        // Average normal for the join direction.
+        let avg_nx = (in_nx + out_nx) * 0.5
+        let avg_ny = (in_ny + out_ny) * 0.5
+        let avg_len_sq = avg_nx * avg_nx + avg_ny * avg_ny
+        let (off_x, off_y) = if i == 0 || i == line.length() - 1 {
+          // Butt endcap — use the segment's own normal, not the average.
+          let nxv = if i == 0 { out_nx } else { in_nx }
+          let nyv = if i == 0 { out_ny } else { in_ny }
+          (nxv * half_w, nyv * half_w)
+        } else if avg_len_sq < 1.0e-12 {
+          (in_nx * half_w, in_ny * half_w)
+        } else {
+          // Miter length = half_w / (avg · in_normal).
+          let dot = avg_nx * in_nx + avg_ny * in_ny
+          if dot < 1.0 / miter_limit {
+            // Bevel fallback — fall back to the incoming normal.
+            (in_nx * half_w, in_ny * half_w)
+          } else {
+            let factor = half_w / dot
+            (avg_nx * factor, avg_ny * factor)
+          }
+        }
+        left.push((x + off_x, y + off_y))
+        right.push((x - off_x, y - off_y))
+      }
+      // Build closed polygon: left forward, right backward, close.
+      let polygon : Array[(Double, Double)] = []
+      for p in left {
+        polygon.push(p)
+      }
+      for i in 0..<right.length() {
+        polygon.push(right[right.length() - 1 - i])
+      }
+      polygon.push(left[0])
+      outlined.push(polygon)
+    }
+  }
+  fill_polylines(pixels, width, height, outlined, color, global_alpha, aa)
+}
+
+///|
+/// Zero every pixel inside a set of polylines. Used by `Context::clear_rect`
+/// and other operations that need to erase a region rather than blend. Uses
+/// the same non-zero winding scanline approach as `fill_polylines` but writes
+/// zeros directly instead of calling `blend_over`.
+pub fn clear_polylines(
+  pixels : FixedArray[Byte],
+  width : Int,
+  height : Int,
+  polylines : Array[Array[(Double, Double)]],
+) -> Unit {
+  let edges = build_edges(polylines)
+  if edges.length() == 0 {
+    return
+  }
+  let mut y_min = height
+  let mut y_max = 0
+  for e in edges {
+    if e.y_top < y_min {
+      y_min = e.y_top
+    }
+    if e.y_bot > y_max {
+      y_max = e.y_bot
+    }
+  }
+  if y_min < 0 {
+    y_min = 0
+  }
+  if y_max > height {
+    y_max = height
+  }
+  for y in y_min..<y_max {
+    let active : Array[(Double, Int)] = []
+    for e in edges {
+      if e.y_top <= y && y < e.y_bot {
+        let x_at_center = e.x +
+          e.dx * (y.to_double() + 0.5 - e.y_top.to_double())
+        active.push((x_at_center, e.winding))
+      }
+    }
+    // Insertion sort (matches the Task 14 pattern).
+    let n = active.length()
+    for i in 1..<n {
+      let cur = active[i]
+      let mut j = i
+      while j > 0 && active[j - 1].0 > cur.0 {
+        active[j] = active[j - 1]
+        j = j - 1
+      }
+      active[j] = cur
+    }
+    let mut winding = 0
+    let mut prev_x = 0.0
+    for crossing in active {
+      let (x, w) = crossing
+      if winding != 0 {
+        let x0 = if prev_x < 0.0 { 0.0 } else { prev_x }
+        let x1 = if x > width.to_double() { width.to_double() } else { x }
+        let ix0 = x0.ceil().to_int()
+        let ix1 = x1.ceil().to_int()
+        for xp in ix0..<ix1 {
+          let offset = (y * width + xp) * 4
+          pixels[offset] = b'\x00'
+          pixels[offset + 1] = b'\x00'
+          pixels[offset + 2] = b'\x00'
+          pixels[offset + 3] = b'\x00'
+        }
+      }
+      winding = winding + w
+      prev_x = x
+    }
+  }
+}

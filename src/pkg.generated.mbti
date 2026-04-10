@@ -1,0 +1,177 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mizchi/canvas"
+
+import {
+  "mizchi/font",
+  "mizchi/image",
+}
+
+// Values
+pub fn blend_over(FixedArray[Byte], Int, Color, Int, Double) -> Unit
+
+pub fn clear_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]]) -> Unit
+
+pub fn draw_image_raw(FixedArray[Byte], Int, Int, @image.ImageData, Double, Double, Double, Double, Double, Double, Double, Double, Matrix2D, Double, Bool) -> Unit
+
+pub fn fill_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]], Color, Double, Bool) -> Unit
+
+pub fn flatten(Array[PathCmd], Matrix2D, Double) -> Array[Array[(Double, Double)]]
+
+pub fn stroke_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]], Color, Double, Double, Bool) -> Unit
+
+// Errors
+pub suberror ColorParseError {
+  ColorParseError(String)
+}
+pub impl Show for ColorParseError
+
+// Types and methods
+pub struct Canvas {
+  width : Int
+  height : Int
+  pixels : FixedArray[Byte]
+  antialias : Bool
+}
+pub fn Canvas::clear(Self) -> Unit
+pub fn Canvas::context(Self) -> Context
+pub fn Canvas::new(Int, Int, antialias? : Bool) -> Self
+pub fn Canvas::to_image_data(Self) -> @image.ImageData
+pub fn Canvas::to_png(Self) -> Bytes raise @image.EncodeError
+
+pub struct Color {
+  r : Int
+  g : Int
+  b : Int
+  a : Double
+} derive(Eq)
+pub fn Color::black() -> Self
+pub fn Color::parse(String) -> Self raise ColorParseError
+pub fn Color::rgb(Int, Int, Int) -> Self
+pub fn Color::rgba(Int, Int, Int, Double) -> Self
+pub fn Color::transparent() -> Self
+pub fn Color::white() -> Self
+pub impl Show for Color
+
+pub struct Context {
+  canvas : Canvas
+  mut state : DrawState
+  stack : Array[DrawState]
+  mut current_path : Path2D
+}
+pub fn Context::arc(Self, Double, Double, Double, Double, Double, counterclockwise? : Bool) -> Unit
+pub fn Context::begin_path(Self) -> Unit
+pub fn Context::bezier_curve_to(Self, Double, Double, Double, Double, Double, Double) -> Unit
+pub fn Context::clear_rect(Self, Double, Double, Double, Double) -> Unit
+pub fn Context::close_path(Self) -> Unit
+pub fn Context::draw_image(Self, @image.ImageData, Double, Double, scale? : (Double, Double)?, src_rect? : (Double, Double, Double, Double)?, smoothing? : Bool) -> Unit
+pub fn Context::fill(Self) -> Unit
+pub fn Context::fill_path(Self, Path2D) -> Unit
+pub fn Context::fill_rect(Self, Double, Double, Double, Double) -> Unit
+pub fn Context::fill_text(Self, String, Double, Double) -> Unit
+pub fn Context::line_to(Self, Double, Double) -> Unit
+pub fn Context::measure_text(Self, String) -> TextMetrics
+pub fn Context::move_to(Self, Double, Double) -> Unit
+pub fn Context::new(Canvas) -> Self
+pub fn Context::quadratic_curve_to(Self, Double, Double, Double, Double) -> Unit
+pub fn Context::rect(Self, Double, Double, Double, Double) -> Unit
+pub fn Context::reset_transform(Self) -> Unit
+pub fn Context::restore(Self) -> Unit
+pub fn Context::rotate(Self, Double) -> Unit
+pub fn Context::save(Self) -> Unit
+pub fn Context::scale(Self, Double, Double) -> Unit
+pub fn Context::set_fill_style(Self, Color) -> Unit
+pub fn Context::set_font(Self, @font.TTFont, Double) -> Unit
+pub fn Context::set_global_alpha(Self, Double) -> Unit
+pub fn Context::set_line_width(Self, Double) -> Unit
+pub fn Context::set_stroke_style(Self, Color) -> Unit
+pub fn Context::set_text_align(Self, TextAlign) -> Unit
+pub fn Context::set_text_baseline(Self, TextBaseline) -> Unit
+pub fn Context::set_transform(Self, Double, Double, Double, Double, Double, Double) -> Unit
+pub fn Context::stroke(Self) -> Unit
+pub fn Context::stroke_path(Self, Path2D) -> Unit
+pub fn Context::stroke_rect(Self, Double, Double, Double, Double) -> Unit
+pub fn Context::transform(Self, Double, Double, Double, Double, Double, Double) -> Unit
+pub fn Context::translate(Self, Double, Double) -> Unit
+
+pub struct DrawState {
+  mut fill_style : Color
+  mut stroke_style : Color
+  mut line_width : Double
+  mut global_alpha : Double
+  mut transform : Matrix2D
+  mut font : @font.TTFont?
+  mut font_size : Double
+  mut text_align : TextAlign
+  mut text_baseline : TextBaseline
+}
+pub fn DrawState::default() -> Self
+pub fn DrawState::snapshot(Self) -> Self
+
+pub struct Matrix2D {
+  a : Double
+  b : Double
+  c : Double
+  d : Double
+  e : Double
+  f : Double
+} derive(Eq)
+pub fn Matrix2D::identity() -> Self
+pub fn Matrix2D::multiply(Self, Self) -> Self
+pub fn Matrix2D::of(Double, Double, Double, Double, Double, Double) -> Self
+pub fn Matrix2D::rotate(Self, Double) -> Self
+pub fn Matrix2D::scale(Self, Double, Double) -> Self
+pub fn Matrix2D::transform_point(Self, Double, Double) -> (Double, Double)
+pub fn Matrix2D::translate(Self, Double, Double) -> Self
+pub impl Show for Matrix2D
+
+pub struct Path2D {
+  commands : Array[PathCmd]
+}
+pub fn Path2D::arc(Self, Double, Double, Double, Double, Double, counterclockwise? : Bool) -> Unit
+pub fn Path2D::bezier_curve_to(Self, Double, Double, Double, Double, Double, Double) -> Unit
+pub fn Path2D::close(Self) -> Unit
+pub fn Path2D::line_to(Self, Double, Double) -> Unit
+pub fn Path2D::move_to(Self, Double, Double) -> Unit
+pub fn Path2D::new() -> Self
+pub fn Path2D::quadratic_curve_to(Self, Double, Double, Double, Double) -> Unit
+pub fn Path2D::rect(Self, Double, Double, Double, Double) -> Unit
+
+pub enum PathCmd {
+  MoveTo(Double, Double)
+  LineTo(Double, Double)
+  QuadTo(Double, Double, Double, Double)
+  CubicTo(Double, Double, Double, Double, Double, Double)
+  Close
+} derive(Eq)
+pub impl Show for PathCmd
+
+pub enum TextAlign {
+  Start
+  End
+  Left
+  Right
+  Center
+} derive(Eq)
+pub fn TextAlign::all() -> Array[Self]
+pub impl Show for TextAlign
+
+pub enum TextBaseline {
+  Alphabetic
+  Top
+  Middle
+  Bottom
+} derive(Eq)
+pub fn TextBaseline::all() -> Array[Self]
+pub impl Show for TextBaseline
+
+pub struct TextMetrics {
+  width : Double
+  ascent : Double
+  descent : Double
+}
+pub impl Show for TextMetrics
+
+// Type aliases
+
+// Traits
+

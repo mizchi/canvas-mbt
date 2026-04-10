@@ -1,0 +1,22 @@
+{
+  "name": "mizchi/canvas",
+  "version": "0.1.0",
+  "deps": {
+    "mizchi/font": "0.7.0",
+    "mizchi/image": "0.3.0",
+    "moonbitlang/x": "0.4.40"
+  },
+  "readme": "src/README.mbt.md",
+  "repository": "https://github.com/mizchi/canvas-mbt",
+  "license": "Apache-2.0",
+  "keywords": [
+    "moonbit",
+    "canvas",
+    "2d",
+    "rasterizer",
+    "png"
+  ],
+  "description": "Pure-MoonBit headless 2D canvas rasterizer with PNG output.",
+  "source": "src",
+  "preferred-target": "js"
+}

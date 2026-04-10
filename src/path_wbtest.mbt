@@ -1,0 +1,96 @@
+///|
+test "Path2D rect pushes 5 commands" {
+  let p = Path2D::new()
+  p.rect(1.0, 2.0, 3.0, 4.0)
+  inspect(p.commands.length(), content="5")
+  inspect(p.commands[0], content="MoveTo(1, 2)")
+  inspect(p.commands[1], content="LineTo(4, 2)")
+  inspect(p.commands[4], content="Close")
+}
+
+///|
+test "Path2D line_to after move_to" {
+  let p = Path2D::new()
+  p.move_to(0.0, 0.0)
+  p.line_to(10.0, 10.0)
+  inspect(p.commands.length(), content="2")
+}
+
+///|
+test "arc 0..pi/2 produces cubic segments" {
+  let p = Path2D::new()
+  p.arc(0.0, 0.0, 10.0, 0.0, 1.5707963267948966, counterclockwise=false)
+  // Expect: 1 MoveTo + 1 CubicTo for a 90° arc.
+  inspect(p.commands.length(), content="2")
+  match p.commands[0] {
+    PathCmd::MoveTo(_, _) => ()
+    _ => fail("expected MoveTo at index 0")
+  }
+  match p.commands[1] {
+    PathCmd::CubicTo(_, _, _, _, _, _) => ()
+    _ => fail("expected CubicTo at index 1")
+  }
+}
+
+///|
+test "flatten straight line has 2 points" {
+  let cmds : Array[PathCmd] = [
+    PathCmd::MoveTo(0.0, 0.0),
+    PathCmd::LineTo(10.0, 0.0),
+  ]
+  let polylines = flatten(cmds, Matrix2D::identity(), 0.25)
+  inspect(polylines.length(), content="1")
+  inspect(polylines[0].length(), content="2")
+}
+
+///|
+test "flatten cubic has >4 points" {
+  let cmds : Array[PathCmd] = [
+    PathCmd::MoveTo(0.0, 0.0),
+    PathCmd::CubicTo(10.0, 0.0, 10.0, 10.0, 0.0, 10.0),
+  ]
+  let polylines = flatten(cmds, Matrix2D::identity(), 0.25)
+  inspect(polylines.length(), content="1")
+  // At flatness 0.25 the default curve should subdivide into many points.
+  let points = polylines[0]
+  inspect(points.length() >= 5, content="true")
+}
+
+///|
+test "flatten quadratic subdivides" {
+  let cmds : Array[PathCmd] = [
+    PathCmd::MoveTo(0.0, 0.0),
+    PathCmd::QuadTo(5.0, 10.0, 10.0, 0.0),
+  ]
+  let polylines = flatten(cmds, Matrix2D::identity(), 0.25)
+  inspect(polylines.length(), content="1")
+  let points = polylines[0]
+  // Must subdivide the quad beyond the naive 2 endpoints.
+  inspect(points.length() >= 4, content="true")
+}
+
+///|
+test "flatten multi-subpath yields multiple polylines" {
+  let cmds : Array[PathCmd] = [
+    PathCmd::MoveTo(0.0, 0.0),
+    PathCmd::LineTo(1.0, 0.0),
+    PathCmd::Close,
+    PathCmd::MoveTo(10.0, 10.0),
+    PathCmd::LineTo(11.0, 10.0),
+    PathCmd::Close,
+  ]
+  let polylines = flatten(cmds, Matrix2D::identity(), 0.25)
+  inspect(polylines.length(), content="2")
+}
+
+///|
+test "flatten double Close doesn't emit empty polyline" {
+  let cmds : Array[PathCmd] = [
+    PathCmd::MoveTo(0.0, 0.0),
+    PathCmd::LineTo(1.0, 0.0),
+    PathCmd::Close,
+    PathCmd::Close,
+  ]
+  let polylines = flatten(cmds, Matrix2D::identity(), 0.25)
+  inspect(polylines.length(), content="1")
+}

@@ -44,6 +44,15 @@ pub fn Canvas::new(Int, Int, antialias? : Bool) -> Self
 pub fn Canvas::to_image_data(Self) -> @image.ImageData
 pub fn Canvas::to_png(Self) -> Bytes raise @image.EncodeError
 
+pub struct ClipMask {
+  width : Int
+  height : Int
+  data : FixedArray[Byte]
+} derive(Eq)
+pub fn ClipMask::clone(Self) -> Self
+pub fn ClipMask::new(Int, Int) -> Self
+pub impl Show for ClipMask
+
 pub struct Color {
   r : Int
   g : Int

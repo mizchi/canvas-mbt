@@ -474,7 +474,6 @@ pub fn clear_polylines(
 /// positive element (all-zero patterns are rejected to prevent infinite
 /// loops in `dash_polylines`). Matches HTML Canvas "valid dash pattern"
 /// semantics: an invalid pattern falls back to solid stroke at render time.
-#warnings("-unused_value")
 fn is_valid_dash_pattern(pattern : Array[Double]) -> Bool {
   let n = pattern.length()
   if n == 0 {

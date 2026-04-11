@@ -153,11 +153,16 @@ pub fn Context::fill_path(self : Context, path : Path2D) -> Unit {
 ///|
 pub fn Context::stroke_path(self : Context, path : Path2D) -> Unit {
   let polylines = flatten(path.commands, self.state.transform, 0.25)
+  let effective = if is_valid_dash_pattern(self.state.line_dash) {
+    dash_polylines(polylines, self.state.line_dash, self.state.line_dash_offset)
+  } else {
+    polylines
+  }
   stroke_polylines(
     self.canvas.pixels,
     self.canvas.width,
     self.canvas.height,
-    polylines,
+    effective,
     self.state.stroke_style,
     self.state.line_width,
     self.state.transform,

@@ -29,7 +29,7 @@ pub fn sample_linear(LinearGradient, Double, Double) -> Color
 
 pub fn sample_radial(RadialGradient, Double, Double) -> Color
 
-pub fn stroke_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]], FillStyle, Double, Matrix2D, ClipMask?, Double, Bool) -> Unit
+pub fn stroke_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]], FillStyle, Double, LineCap, LineJoin, Matrix2D, ClipMask?, Double, Bool) -> Unit
 
 // Errors
 pub suberror ColorParseError {

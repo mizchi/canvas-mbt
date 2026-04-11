@@ -165,6 +165,8 @@ pub fn Context::stroke_path(self : Context, path : Path2D) -> Unit {
     effective,
     self.state.stroke_style,
     self.state.line_width,
+    self.state.line_cap,
+    self.state.line_join,
     self.state.transform,
     self.state.clip,
     self.state.global_alpha,

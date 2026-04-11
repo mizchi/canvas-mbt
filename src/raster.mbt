@@ -313,11 +313,15 @@ pub fn stroke_polylines(
   polylines : Array[Array[(Double, Double)]],
   style : FillStyle,
   line_width : Double,
+  line_cap : LineCap,
+  line_join : LineJoin,
   matrix : Matrix2D,
   clip : ClipMask?,
   global_alpha : Double,
   aa : Bool,
 ) -> Unit {
+  let _ = line_cap
+  let _ = line_join
   let half_w = line_width * 0.5
   let miter_limit = 10.0
   let outlined : Array[Array[(Double, Double)]] = []

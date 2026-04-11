@@ -525,8 +525,7 @@ pub fn rasterize_clip(
         let sample_y = y.to_double() + (sy.to_double() + 0.5) / 4.0
         let active : Array[(Double, Int)] = []
         for e in edges {
-          if e.y_top.to_double() <= sample_y &&
-            sample_y < e.y_bot.to_double() {
+          if e.y_top.to_double() <= sample_y && sample_y < e.y_bot.to_double() {
             let x_at = e.x + e.dx * (sample_y - e.y_top.to_double())
             active.push((x_at, e.winding))
           }
@@ -613,7 +612,11 @@ pub fn rasterize_clip(
           let x0 = prev_x
           let x1 = x
           let ix0 = if x0 < 0.0 { 0 } else { x0.ceil().to_int() }
-          let ix1_d = if x1 > width.to_double() { width.to_double() } else { x1 }
+          let ix1_d = if x1 > width.to_double() {
+            width.to_double()
+          } else {
+            x1
+          }
           let ix1 = ix1_d.ceil().to_int()
           for x_pix in ix0..<ix1 {
             if x_pix >= 0 && x_pix < width {

@@ -233,12 +233,18 @@ test "rasterize_clip fills rectangle AA off" {
   ]
   rasterize_clip(mask, polylines, false)
   // Inside (1,1), (2,2) should be 255.
-  inspect(mask.data[1 * 4 + 1], content=(
-    #|b'\xFF'
-  ))
-  inspect(mask.data[2 * 4 + 2], content=(
-    #|b'\xFF'
-  ))
+  inspect(
+    mask.data[1 * 4 + 1],
+    content=(
+      #|b'\xFF'
+    ),
+  )
+  inspect(
+    mask.data[2 * 4 + 2],
+    content=(
+      #|b'\xFF'
+    ),
+  )
   // Outside (0,0) stays 0.
   inspect(mask.data[0], content="b'\\x00'")
 }

@@ -326,72 +326,66 @@ pub fn stroke_polylines(
   let miter_limit = 10.0
   let outlined : Array[Array[(Double, Double)]] = []
   for line in polylines {
-    if line.length() >= 2 {
-      let left : Array[(Double, Double)] = []
-      let right : Array[(Double, Double)] = []
-      for i in 0..<line.length() {
-        let (x, y) = line[i]
-        // Previous and next vertices (same vertex at the endpoints).
-        let (px, py) = if i == 0 { line[1] } else { line[i - 1] }
-        let (nx, ny) = if i == line.length() - 1 {
-          line[i - 1]
-        } else {
-          line[i + 1]
-        }
-        // Direction of incoming and outgoing segment at this vertex.
-        let (in_dx, in_dy) = if i == 0 {
-          (px - x, py - y)
-        } else {
-          (x - px, y - py)
-        }
-        let (out_dx, out_dy) = if i == line.length() - 1 {
-          (x - nx, y - ny)
-        } else {
-          (nx - x, ny - y)
-        }
-        let in_len = (in_dx * in_dx + in_dy * in_dy).sqrt()
-        let out_len = (out_dx * out_dx + out_dy * out_dy).sqrt()
-        // Left-hand normals (90° CCW rotation of each direction).
-        let in_nx = if in_len == 0.0 { 0.0 } else { -in_dy / in_len }
-        let in_ny = if in_len == 0.0 { 0.0 } else { in_dx / in_len }
-        let out_nx = if out_len == 0.0 { 0.0 } else { -out_dy / out_len }
-        let out_ny = if out_len == 0.0 { 0.0 } else { out_dx / out_len }
-        // Average normal for the join direction.
-        let avg_nx = (in_nx + out_nx) * 0.5
-        let avg_ny = (in_ny + out_ny) * 0.5
-        let avg_len_sq = avg_nx * avg_nx + avg_ny * avg_ny
-        let (off_x, off_y) = if i == 0 || i == line.length() - 1 {
-          // Butt endcap — use the segment's own normal, not the average.
-          let nxv = if i == 0 { out_nx } else { in_nx }
-          let nyv = if i == 0 { out_ny } else { in_ny }
-          (nxv * half_w, nyv * half_w)
-        } else if avg_len_sq < 1.0e-12 {
-          (in_nx * half_w, in_ny * half_w)
-        } else {
-          // Miter length = half_w / (avg · in_normal).
-          let dot = avg_nx * in_nx + avg_ny * in_ny
-          if dot < 1.0 / miter_limit {
-            // Bevel fallback — fall back to the incoming normal.
-            (in_nx * half_w, in_ny * half_w)
-          } else {
-            let factor = half_w / dot
-            (avg_nx * factor, avg_ny * factor)
-          }
-        }
-        left.push((x + off_x, y + off_y))
-        right.push((x - off_x, y - off_y))
-      }
-      // Build closed polygon: left forward, right backward, close.
-      let polygon : Array[(Double, Double)] = []
-      for p in left {
-        polygon.push(p)
-      }
-      for i in 0..<right.length() {
-        polygon.push(right[right.length() - 1 - i])
-      }
-      polygon.push(left[0])
-      outlined.push(polygon)
+    if line.length() < 2 {
+      continue
     }
+    // Collect left-side offset points (forward) and right-side offset points
+    // (forward; reversed at polygon-close time).
+    let left : Array[(Double, Double)] = []
+    let right : Array[(Double, Double)] = []
+    for i in 0..<line.length() {
+      let (x, y) = line[i]
+      let is_start = i == 0
+      let is_end = i == line.length() - 1
+      let (px, py) = if is_start { line[1] } else { line[i - 1] }
+      let (nx, ny) = if is_end { line[i - 1] } else { line[i + 1] }
+      let (in_dx, in_dy) = if is_start {
+        (px - x, py - y)
+      } else {
+        (x - px, y - py)
+      }
+      let (out_dx, out_dy) = if is_end {
+        (x - nx, y - ny)
+      } else {
+        (nx - x, ny - y)
+      }
+      let in_len = (in_dx * in_dx + in_dy * in_dy).sqrt()
+      let out_len = (out_dx * out_dx + out_dy * out_dy).sqrt()
+      let in_nx_raw = if in_len == 0.0 { 0.0 } else { -in_dy / in_len }
+      let in_ny_raw = if in_len == 0.0 { 0.0 } else { in_dx / in_len }
+      let out_nx_raw = if out_len == 0.0 { 0.0 } else { -out_dy / out_len }
+      let out_ny_raw = if out_len == 0.0 { 0.0 } else { out_dx / out_len }
+      let avg_nx = (in_nx_raw + out_nx_raw) * 0.5
+      let avg_ny = (in_ny_raw + out_ny_raw) * 0.5
+      let avg_len_sq = avg_nx * avg_nx + avg_ny * avg_ny
+      let (off_x, off_y) = if is_start || is_end {
+        let nxv = if is_start { out_nx_raw } else { in_nx_raw }
+        let nyv = if is_start { out_ny_raw } else { in_ny_raw }
+        (nxv * half_w, nyv * half_w)
+      } else if avg_len_sq < 1.0e-12 {
+        (in_nx_raw * half_w, in_ny_raw * half_w)
+      } else {
+        let dot = avg_nx * in_nx_raw + avg_ny * in_ny_raw
+        if dot < 1.0 / miter_limit {
+          (in_nx_raw * half_w, in_ny_raw * half_w)
+        } else {
+          let factor = half_w / dot
+          (avg_nx * factor, avg_ny * factor)
+        }
+      }
+      left.push((x + off_x, y + off_y))
+      right.push((x - off_x, y - off_y))
+    }
+    // Explicit polygon close sequence.
+    let polygon : Array[(Double, Double)] = []
+    for p in left {
+      polygon.push(p)
+    }
+    for i in 0..<right.length() {
+      polygon.push(right[right.length() - 1 - i])
+    }
+    polygon.push(left[0])
+    outlined.push(polygon)
   }
   fill_polylines(
     pixels, width, height, outlined, style, matrix, clip, global_alpha, aa,

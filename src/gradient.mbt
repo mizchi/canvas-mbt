@@ -207,3 +207,20 @@ fn lerp_u8(a : Int, b : Int, u : Double) -> Int {
   let bf = b.to_double()
   (af * (1.0 - u) + bf * u + 0.5).to_int()
 }
+
+///|
+/// Sample a linear gradient at user-space `(u, v)`.
+/// The gradient parameter `t` is the projection of `(u - x0, v - y0)` onto
+/// the axis `(x1 - x0, y1 - y0)`, normalized by the axis squared length.
+/// Values of `t` outside `[0, 1]` clamp to the endpoint colors.
+pub fn sample_linear(g : LinearGradient, u : Double, v : Double) -> Color {
+  let dx = g.x1 - g.x0
+  let dy = g.y1 - g.y0
+  let len_sq = dx * dx + dy * dy
+  if len_sq == 0.0 {
+    return g.stops[0].color
+  }
+  let t_raw = ((u - g.x0) * dx + (v - g.y0) * dy) / len_sq
+  let t = if t_raw < 0.0 { 0.0 } else if t_raw > 1.0 { 1.0 } else { t_raw }
+  interp_stops(g.stops, t)
+}

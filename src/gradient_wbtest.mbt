@@ -92,3 +92,48 @@ test "interp_stops single-stop fallback" {
     content="Color { r: 10, g: 20, b: 30, a: 1 }",
   )
 }
+
+///|
+test "sample_linear along the axis" {
+  let g = LinearGradient::new(0.0, 0.0, 10.0, 0.0, stops=[
+    { offset: 0.0, color: Color::rgb(255, 0, 0) },
+    { offset: 1.0, color: Color::rgb(0, 0, 255) },
+  ])
+  inspect(
+    sample_linear(g, 0.0, 0.0),
+    content="Color { r: 255, g: 0, b: 0, a: 1 }",
+  )
+  inspect(
+    sample_linear(g, 10.0, 0.0),
+    content="Color { r: 0, g: 0, b: 255, a: 1 }",
+  )
+  inspect(
+    sample_linear(g, 5.0, 0.0),
+    content="Color { r: 128, g: 0, b: 128, a: 1 }",
+  )
+}
+
+///|
+test "sample_linear projects perpendicular component" {
+  let g = LinearGradient::new(0.0, 0.0, 10.0, 0.0, stops=[
+    { offset: 0.0, color: Color::rgb(255, 0, 0) },
+    { offset: 1.0, color: Color::rgb(0, 0, 255) },
+  ])
+  // y varies but only x contributes to t since gradient axis is (10, 0).
+  inspect(
+    sample_linear(g, 5.0, 99.0),
+    content="Color { r: 128, g: 0, b: 128, a: 1 }",
+  )
+}
+
+///|
+test "sample_linear degenerate zero-length" {
+  let g = LinearGradient::new(3.0, 3.0, 3.0, 3.0, stops=[
+    { offset: 0.0, color: Color::rgb(10, 20, 30) },
+    { offset: 1.0, color: Color::rgb(40, 50, 60) },
+  ])
+  inspect(
+    sample_linear(g, 0.0, 0.0),
+    content="Color { r: 10, g: 20, b: 30, a: 1 }",
+  )
+}

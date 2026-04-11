@@ -13,7 +13,7 @@ pub fn clear_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]
 
 pub fn draw_image_raw(FixedArray[Byte], Int, Int, @image.ImageData, Double, Double, Double, Double, Double, Double, Double, Double, Matrix2D, Double, Bool) -> Unit
 
-pub fn fill_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]], FillStyle, Matrix2D, Double, Bool) -> Unit
+pub fn fill_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]], FillStyle, Matrix2D, ClipMask?, Double, Bool) -> Unit
 
 pub fn flatten(Array[PathCmd], Matrix2D, Double) -> Array[Array[(Double, Double)]]
 
@@ -27,7 +27,7 @@ pub fn sample_linear(LinearGradient, Double, Double) -> Color
 
 pub fn sample_radial(RadialGradient, Double, Double) -> Color
 
-pub fn stroke_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]], FillStyle, Double, Matrix2D, Double, Bool) -> Unit
+pub fn stroke_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]], FillStyle, Double, Matrix2D, ClipMask?, Double, Bool) -> Unit
 
 // Errors
 pub suberror ColorParseError {
@@ -131,6 +131,7 @@ pub struct DrawState {
   mut font_size : Double
   mut text_align : TextAlign
   mut text_baseline : TextBaseline
+  clip : ClipMask?
 }
 pub fn DrawState::default() -> Self
 pub fn DrawState::snapshot(Self) -> Self

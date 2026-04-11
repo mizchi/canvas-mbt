@@ -144,6 +144,7 @@ pub fn Context::fill_path(self : Context, path : Path2D) -> Unit {
     polylines,
     self.state.fill_style,
     self.state.transform,
+    self.state.clip,
     self.state.global_alpha,
     self.canvas.antialias,
   )
@@ -160,6 +161,7 @@ pub fn Context::stroke_path(self : Context, path : Path2D) -> Unit {
     self.state.stroke_style,
     self.state.line_width,
     self.state.transform,
+    self.state.clip,
     self.state.global_alpha,
     self.canvas.antialias,
   )

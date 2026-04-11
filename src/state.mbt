@@ -76,6 +76,7 @@ pub struct DrawState {
   mut font_size : Double
   mut text_align : TextAlign
   mut text_baseline : TextBaseline
+  clip : ClipMask?
 }
 
 ///|
@@ -90,6 +91,7 @@ pub fn DrawState::default() -> DrawState {
     font_size: 10.0,
     text_align: TextAlign::Start,
     text_baseline: TextBaseline::Alphabetic,
+    clip: None,
   }
 }
 
@@ -107,5 +109,9 @@ pub fn DrawState::snapshot(self : DrawState) -> DrawState {
     font_size: self.font_size,
     text_align: self.text_align,
     text_baseline: self.text_baseline,
+    clip: match self.clip {
+      None => None
+      Some(m) => Some(m.clone())
+    },
   }
 }

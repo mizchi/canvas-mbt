@@ -47,12 +47,13 @@ pub fn fill_polylines(
   polylines : Array[Array[(Double, Double)]],
   style : FillStyle,
   matrix : Matrix2D,
+  clip : ClipMask?,
   global_alpha : Double,
   aa : Bool,
 ) -> Unit {
   if aa {
     fill_polylines_aa(
-      pixels, width, height, polylines, style, matrix, global_alpha,
+      pixels, width, height, polylines, style, matrix, clip, global_alpha,
     )
     return
   }
@@ -112,13 +113,24 @@ pub fn fill_polylines(
         let ix1 = ix1_d.ceil().to_int()
         for x_pix in ix0..<ix1 {
           let offset = (y * width + x_pix) * 4
-          let color = resolve_color(
-            style,
-            matrix_inv,
-            x_pix.to_double() + 0.5,
-            y.to_double() + 0.5,
-          )
-          blend_over(pixels, offset, color, 256, global_alpha)
+          let clip_cov = match clip {
+            None => 255
+            Some(mask) => mask.data[y * width + x_pix].to_int()
+          }
+          if clip_cov != 0 {
+            let color = resolve_color(
+              style,
+              matrix_inv,
+              x_pix.to_double() + 0.5,
+              y.to_double() + 0.5,
+            )
+            let effective = if clip_cov == 255 {
+              256
+            } else {
+              (256 * clip_cov + 127) / 255
+            }
+            blend_over(pixels, offset, color, effective, global_alpha)
+          }
         }
       }
       winding = winding + w
@@ -138,6 +150,7 @@ fn fill_polylines_aa(
   polylines : Array[Array[(Double, Double)]],
   style : FillStyle,
   matrix : Matrix2D,
+  clip : ClipMask?,
   global_alpha : Double,
 ) -> Unit {
   let edges = build_edges(polylines)
@@ -233,14 +246,25 @@ fn fill_polylines_aa(
       let c = coverage[px]
       if c > 0 {
         let c_clamped = if c > 256 { 256 } else { c }
-        let offset = (y * width + px) * 4
-        let color = resolve_color(
-          style,
-          matrix_inv,
-          px.to_double() + 0.5,
-          y.to_double() + 0.5,
-        )
-        blend_over(pixels, offset, color, c_clamped, global_alpha)
+        let clip_cov = match clip {
+          None => 255
+          Some(mask) => mask.data[y * width + px].to_int()
+        }
+        if clip_cov != 0 {
+          let offset = (y * width + px) * 4
+          let color = resolve_color(
+            style,
+            matrix_inv,
+            px.to_double() + 0.5,
+            y.to_double() + 0.5,
+          )
+          let effective = if clip_cov == 255 {
+            c_clamped
+          } else {
+            (c_clamped * clip_cov + 127) / 255
+          }
+          blend_over(pixels, offset, color, effective, global_alpha)
+        }
       }
     }
   }
@@ -290,6 +314,7 @@ pub fn stroke_polylines(
   style : FillStyle,
   line_width : Double,
   matrix : Matrix2D,
+  clip : ClipMask?,
   global_alpha : Double,
   aa : Bool,
 ) -> Unit {
@@ -365,7 +390,7 @@ pub fn stroke_polylines(
     }
   }
   fill_polylines(
-    pixels, width, height, outlined, style, matrix, global_alpha, aa,
+    pixels, width, height, outlined, style, matrix, clip, global_alpha, aa,
   )
 }
 

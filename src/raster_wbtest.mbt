@@ -11,6 +11,7 @@ test "fill rect 1x1 at (0,0) without AA" {
     polylines,
     FillStyle::Solid(Color::rgb(255, 0, 0)),
     Matrix2D::identity(),
+    None,
     1.0,
     false,
   )
@@ -33,6 +34,7 @@ test "fill rect 2x2 at (1,1) without AA" {
     polylines,
     FillStyle::Solid(Color::rgb(0, 255, 0)),
     Matrix2D::identity(),
+    None,
     1.0,
     false,
   )
@@ -57,6 +59,7 @@ test "AA triangle produces partial coverage on edge" {
     polylines,
     FillStyle::Solid(Color::rgb(255, 255, 255)),
     Matrix2D::identity(),
+    None,
     1.0,
     true,
   )
@@ -84,6 +87,7 @@ test "stroke horizontal line writes to the row band" {
     FillStyle::Solid(Color::rgb(255, 255, 255)),
     2.0,
     Matrix2D::identity(),
+    None,
     1.0,
     false,
   )
@@ -119,6 +123,7 @@ test "linear gradient fill produces interpolated row" {
     polylines,
     FillStyle::Linear(gradient),
     Matrix2D::identity(),
+    None,
     1.0,
     false,
   )
@@ -167,6 +172,7 @@ test "radial gradient centered fill" {
     polylines,
     FillStyle::Radial(gradient),
     Matrix2D::identity(),
+    None,
     1.0,
     false,
   )
@@ -204,6 +210,7 @@ test "linear gradient under rotated CTM varies by row" {
     polylines,
     FillStyle::Linear(gradient),
     matrix,
+    None,
     1.0,
     false,
   )

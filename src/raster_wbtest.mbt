@@ -101,3 +101,115 @@ test "stroke horizontal line writes to the row band" {
   inspect(hit_row3, content="true")
   inspect(hit_row4, content="true")
 }
+
+///|
+test "linear gradient fill produces interpolated row" {
+  let pixels = FixedArray::make(8 * 4 * 4, b'\x00')
+  let polylines : Array[Array[(Double, Double)]] = [
+    [(0.0, 0.0), (8.0, 0.0), (8.0, 4.0), (0.0, 4.0), (0.0, 0.0)],
+  ]
+  let gradient = LinearGradient::new(0.0, 0.0, 8.0, 0.0, stops=[
+    { offset: 0.0, color: Color::rgb(255, 0, 0) },
+    { offset: 1.0, color: Color::rgb(0, 0, 255) },
+  ])
+  fill_polylines(
+    pixels,
+    8,
+    4,
+    polylines,
+    FillStyle::Linear(gradient),
+    Matrix2D::identity(),
+    1.0,
+    false,
+  )
+  // Left column is red, right column is blue.
+  inspect(
+    pixels[0],
+    content=(
+      #|b'\xEF'
+    ),
+  )
+  inspect(
+    pixels[2],
+    content=(
+      #|b'\x10'
+    ),
+  )
+  let right_offset = (0 * 8 + 7) * 4
+  inspect(
+    pixels[right_offset],
+    content=(
+      #|b'\x10'
+    ),
+  )
+  inspect(
+    pixels[right_offset + 2],
+    content=(
+      #|b'\xEF'
+    ),
+  )
+}
+
+///|
+test "radial gradient centered fill" {
+  let pixels = FixedArray::make(16 * 16 * 4, b'\x00')
+  let polylines : Array[Array[(Double, Double)]] = [
+    [(0.0, 0.0), (16.0, 0.0), (16.0, 16.0), (0.0, 16.0), (0.0, 0.0)],
+  ]
+  let gradient = RadialGradient::new(8.0, 8.0, 0.0, 8.0, 8.0, 8.0, stops=[
+    { offset: 0.0, color: Color::rgb(255, 255, 255) },
+    { offset: 1.0, color: Color::rgb(0, 0, 0) },
+  ])
+  fill_polylines(
+    pixels,
+    16,
+    16,
+    polylines,
+    FillStyle::Radial(gradient),
+    Matrix2D::identity(),
+    1.0,
+    false,
+  )
+  // Center pixel (8, 8) should be nearly white, corner (0, 0) should be clamped to outer (black).
+  let center_offset = (8 * 16 + 8) * 4
+  inspect(
+    pixels[center_offset],
+    content=(
+      #|b'\xE8'
+    ),
+  )
+  inspect(pixels[0], content="b'\\x00'")
+}
+
+///|
+test "linear gradient under rotated CTM varies by row" {
+  let pixels = FixedArray::make(16 * 16 * 4, b'\x00')
+  let polylines : Array[Array[(Double, Double)]] = [
+    [(0.0, 0.0), (16.0, 0.0), (16.0, 16.0), (0.0, 16.0), (0.0, 0.0)],
+  ]
+  // Horizontal gradient in user space, rotated 90 degrees by the matrix,
+  // so the rasterized output should vary vertically (row 0 vs row 15 differ).
+  let gradient = LinearGradient::new(0.0, 0.0, 16.0, 0.0, stops=[
+    { offset: 0.0, color: Color::rgb(255, 0, 0) },
+    { offset: 1.0, color: Color::rgb(0, 255, 0) },
+  ])
+  let matrix = Matrix2D::identity()
+    .translate(8.0, 8.0)
+    .rotate(1.5707963267948966)
+    .translate(-8.0, -8.0)
+  fill_polylines(
+    pixels,
+    16,
+    16,
+    polylines,
+    FillStyle::Linear(gradient),
+    matrix,
+    1.0,
+    false,
+  )
+  // With the CTM rotation the gradient should now vary vertically.
+  // Check that top row != bottom row in the green channel.
+  let row0_g = pixels[0 * 16 * 4 + 1].to_int()
+  let row15_g = pixels[(15 * 16 + 0) * 4 + 1].to_int()
+  inspect(row0_g != row15_g, content="true")
+}

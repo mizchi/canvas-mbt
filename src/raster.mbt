@@ -442,3 +442,17 @@ pub fn clear_polylines(
     }
   }
 }
+
+///|
+/// In-place intersection: `dst.data[i] = (dst.data[i] * src.data[i] + 127) / 255`.
+/// Uses integer math with half-to-up rounding to minimize drift across
+/// successive intersections. `dst` and `src` must have matching dimensions;
+/// mismatched sizes lead to out-of-bounds reads and are the caller's problem.
+pub fn intersect_clip(dst : ClipMask, src : ClipMask) -> Unit {
+  let n = dst.data.length()
+  for i in 0..<n {
+    let a = dst.data[i].to_int()
+    let b = src.data[i].to_int()
+    dst.data[i] = ((a * b + 127) / 255).to_byte()
+  }
+}

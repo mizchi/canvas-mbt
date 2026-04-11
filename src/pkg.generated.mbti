@@ -19,6 +19,8 @@ pub fn flatten(Array[PathCmd], Matrix2D, Double) -> Array[Array[(Double, Double)
 
 pub fn interp_stops(Array[ColorStop], Double) -> Color
 
+pub fn intersect_clip(ClipMask, ClipMask) -> Unit
+
 pub fn sample_linear(LinearGradient, Double, Double) -> Color
 
 pub fn sample_radial(RadialGradient, Double, Double) -> Color

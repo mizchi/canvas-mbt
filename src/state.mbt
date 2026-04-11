@@ -66,7 +66,7 @@ pub fn TextBaseline::all() -> Array[TextBaseline] {
 ///|
 /// Shape at the endpoints of a stroked path (and each dashed on-segment).
 /// Matches HTML Canvas `CanvasRenderingContext2D.lineCap`.
-pub enum LineCap {
+pub(all) enum LineCap {
   Butt
   Round
   Square
@@ -91,7 +91,7 @@ pub fn LineCap::all() -> Array[LineCap] {
 ///|
 /// Shape at interior vertices (corners) of a stroked path. Matches HTML
 /// Canvas `CanvasRenderingContext2D.lineJoin`.
-pub enum LineJoin {
+pub(all) enum LineJoin {
   Miter
   Round
   Bevel
@@ -127,8 +127,8 @@ pub struct DrawState {
   mut clip : ClipMask?
   mut line_dash : Array[Double]
   mut line_dash_offset : Double
-  line_cap : LineCap
-  line_join : LineJoin
+  mut line_cap : LineCap
+  mut line_join : LineJoin
 }
 
 ///|

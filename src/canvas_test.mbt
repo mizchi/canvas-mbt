@@ -305,3 +305,17 @@ test "save + restore rolls back line_dash" {
   ctx.restore()
   inspect(ctx.state.line_dash.length(), content="0")
 }
+
+///|
+test "set_line_cap stores value and save/restore rolls back" {
+  let canvas = @canvas.Canvas::new(4, 4)
+  let ctx = canvas.context()
+  ctx.save()
+  ctx.set_line_cap(@canvas.LineCap::Round)
+  ctx.set_line_join(@canvas.LineJoin::Round)
+  inspect(ctx.state.line_cap, content="Round")
+  inspect(ctx.state.line_join, content="Round")
+  ctx.restore()
+  inspect(ctx.state.line_cap, content="Butt")
+  inspect(ctx.state.line_join, content="Miter")
+}

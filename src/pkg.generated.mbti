@@ -112,8 +112,10 @@ pub fn Context::set_fill_style(Self, Color) -> Unit
 pub fn Context::set_fill_style_of(Self, FillStyle) -> Unit
 pub fn Context::set_font(Self, @font.TTFont, Double) -> Unit
 pub fn Context::set_global_alpha(Self, Double) -> Unit
+pub fn Context::set_line_cap(Self, LineCap) -> Unit
 pub fn Context::set_line_dash(Self, Array[Double]) -> Unit
 pub fn Context::set_line_dash_offset(Self, Double) -> Unit
+pub fn Context::set_line_join(Self, LineJoin) -> Unit
 pub fn Context::set_line_width(Self, Double) -> Unit
 pub fn Context::set_stroke_style(Self, Color) -> Unit
 pub fn Context::set_stroke_style_of(Self, FillStyle) -> Unit
@@ -139,8 +141,8 @@ pub struct DrawState {
   mut clip : ClipMask?
   mut line_dash : Array[Double]
   mut line_dash_offset : Double
-  line_cap : LineCap
-  line_join : LineJoin
+  mut line_cap : LineCap
+  mut line_join : LineJoin
 }
 pub fn DrawState::default() -> Self
 pub fn DrawState::snapshot(Self) -> Self
@@ -155,7 +157,7 @@ pub fn FillStyle::radial(RadialGradient) -> Self
 pub fn FillStyle::solid(Color) -> Self
 pub impl Show for FillStyle
 
-pub enum LineCap {
+pub(all) enum LineCap {
   Butt
   Round
   Square
@@ -163,7 +165,7 @@ pub enum LineCap {
 pub fn LineCap::all() -> Array[Self]
 pub impl Show for LineCap
 
-pub enum LineJoin {
+pub(all) enum LineJoin {
   Miter
   Round
   Bevel

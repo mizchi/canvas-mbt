@@ -409,3 +409,19 @@ pub fn Context::set_line_dash(self : Context, segments : Array[Double]) -> Unit 
   }
   self.state.line_dash = copy
 }
+
+///|
+/// Set the line cap shape for subsequent strokes. Matches HTML Canvas
+/// `ctx.lineCap`. Applies to both path endpoints and dashed-stroke
+/// on-segment endpoints.
+pub fn Context::set_line_cap(self : Context, cap : LineCap) -> Unit {
+  self.state.line_cap = cap
+}
+
+///|
+/// Set the line join shape for subsequent strokes. Matches HTML Canvas
+/// `ctx.lineJoin`. `Miter` preserves the existing automatic bevel
+/// fallback at the fixed 10.0 miter limit.
+pub fn Context::set_line_join(self : Context, join : LineJoin) -> Unit {
+  self.state.line_join = join
+}

@@ -500,3 +500,51 @@ test "bevel join cuts the outer corner flat" {
   // Bevel cuts the outer corner, so bevel has fewer pixels than miter.
   inspect(bevel_count < miter_count, content="true")
 }
+
+///|
+test "round join fills outer corner smoothly" {
+  // L-path with a thicker stroke so the arc radius is large enough that the
+  // outward bulge captures pixels the bevel chord misses. Round join should
+  // produce MORE pixels than bevel (arc extends outward) but FEWER than
+  // miter (sharp point extends further).
+  // Sharp acute corner (135° turn) so the round-join arc covers a large
+  // angular span (half-circle-ish) and its segments cross multiple
+  // scanlines. A gentle 90° turn isn't enough: the arc's near-horizontal
+  // segments fall inside a single scanline band and get dropped by
+  // `build_edges`, so round and bevel end up byte-identical.
+  let polylines : Array[Array[(Double, Double)]] = [
+    [(4.0, 4.0), (20.0, 4.0), (4.0, 20.0)],
+  ]
+  let joins = [LineJoin::Miter, LineJoin::Round, LineJoin::Bevel]
+  let counts : Array[Int] = [0, 0, 0]
+  for ji in 0..<joins.length() {
+    let pixels = FixedArray::make(24 * 24 * 4, b'\x00')
+    stroke_polylines(
+      pixels,
+      24,
+      24,
+      polylines,
+      FillStyle::Solid(Color::rgb(255, 255, 255)),
+      6.0,
+      LineCap::Butt,
+      joins[ji],
+      Matrix2D::identity(),
+      None,
+      1.0,
+      true,
+    )
+    // Sum alpha (weighted coverage) so sub-pixel curvature differences
+    // actually show up. Pixel-count comparisons are too coarse to
+    // distinguish round from bevel at typical stroke widths.
+    let mut n = 0
+    for i in 0..<(24 * 24) {
+      n = n + pixels[i * 4 + 3].to_int()
+    }
+    counts[ji] = n
+  }
+  // Expected ordering: bevel <= round <= miter.
+  inspect(counts[1] >= counts[2], content="true")
+  inspect(counts[1] <= counts[0], content="true")
+  // Round should differ from bevel (proves arc is actually generated).
+  inspect(counts[1] != counts[2], content="true")
+}

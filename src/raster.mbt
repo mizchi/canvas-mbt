@@ -425,6 +425,64 @@ pub fn stroke_polylines(
         let off_y = in_ny_raw * half_w
         left.push((x + off_x, y + off_y))
         right.push((x - off_x, y - off_y))
+      } else if line_join == LineJoin::Round {
+        // Round join: arc on the outer side from in_normal to out_normal,
+        // bevel-style single point on the inner side.
+        let cross_z = in_dx * out_dy - in_dy * out_dx
+        // Angle between the two normals via dot product.
+        let dot_normals = in_nx_raw * out_nx_raw + in_ny_raw * out_ny_raw
+        let cos_clamped = if dot_normals < -1.0 {
+          -1.0
+        } else if dot_normals > 1.0 {
+          1.0
+        } else {
+          dot_normals
+        }
+        let angle = @math.acos(cos_clamped)
+        let n_segs = {
+          let m = (angle * half_w).ceil().to_int()
+          if m < 8 {
+            8
+          } else {
+            m
+          }
+        }
+        // Mirror the bevel branch's side selection: for cross_z > 0 the
+        // arc replaces the OUTER (right-array) single point; the inner
+        // (left-array) gets a bevel-style chord to match bevel inner
+        // geometry. For cross_z < 0 it's mirrored.
+        if cross_z > 0.0 {
+          // Outer side = right: arc from (-in_n) around to (-out_n).
+          // We rotate (-in_n) toward (-out_n); since we negate both endpoints
+          // the same rotation matrix that takes in_n to out_n also takes
+          // -in_n to -out_n.
+          for k in 0..<=n_segs {
+            let t = k.to_double() / n_segs.to_double()
+            let a = angle * t
+            let c = @math.cos(a)
+            let s = @math.sin(a)
+            let rx = c * in_nx_raw - s * in_ny_raw
+            let ry = s * in_nx_raw + c * in_ny_raw
+            right.push((x - rx * half_w, y - ry * half_w))
+          }
+          // Inner (left): keep the bevel chord so the interior matches bevel.
+          left.push((x + in_nx_raw * half_w, y + in_ny_raw * half_w))
+          left.push((x + out_nx_raw * half_w, y + out_ny_raw * half_w))
+        } else {
+          // Outer side = left.
+          for k in 0..<=n_segs {
+            let t = k.to_double() / n_segs.to_double()
+            let a = angle * t
+            let c = @math.cos(a)
+            let s = @math.sin(a)
+            let rx = c * in_nx_raw + s * in_ny_raw
+            let ry = -s * in_nx_raw + c * in_ny_raw
+            left.push((x + rx * half_w, y + ry * half_w))
+          }
+          // Inner (right): bevel chord.
+          right.push((x - in_nx_raw * half_w, y - in_ny_raw * half_w))
+          right.push((x - out_nx_raw * half_w, y - out_ny_raw * half_w))
+        }
       } else if line_join == LineJoin::Bevel {
         // Bevel join — push 2 points on the outer side, 1 on the inner.
         // Outer side is determined by the sign of the cross product of

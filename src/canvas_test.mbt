@@ -319,3 +319,69 @@ test "set_line_cap stores value and save/restore rolls back" {
   inspect(ctx.state.line_cap, content="Butt")
   inspect(ctx.state.line_join, content="Miter")
 }
+
+///|
+test "round cap context produces more pixels than butt" {
+  // Use aa=true and line_width=6 so round cap extends measurably past butt.
+  let butt_canvas = @canvas.Canvas::new(24, 12, antialias=true)
+  let ctx_b = butt_canvas.context()
+  ctx_b.set_stroke_style(@canvas.Color::rgb(0, 0, 0))
+  ctx_b.set_line_width(6.0)
+  ctx_b.set_line_cap(@canvas.LineCap::Butt)
+  ctx_b.begin_path()
+  ctx_b.move_to(6.0, 6.0)
+  ctx_b.line_to(18.0, 6.0)
+  ctx_b.stroke()
+  let round_canvas = @canvas.Canvas::new(24, 12, antialias=true)
+  let ctx_r = round_canvas.context()
+  ctx_r.set_stroke_style(@canvas.Color::rgb(0, 0, 0))
+  ctx_r.set_line_width(6.0)
+  ctx_r.set_line_cap(@canvas.LineCap::Round)
+  ctx_r.begin_path()
+  ctx_r.move_to(6.0, 6.0)
+  ctx_r.line_to(18.0, 6.0)
+  ctx_r.stroke()
+  // Sum alpha bytes — round cap should contribute measurably more alpha
+  // (the semicircle ends) than butt.
+  let mut butt_alpha = 0
+  let mut round_alpha = 0
+  for i in 0..<(24 * 12) {
+    butt_alpha = butt_alpha + butt_canvas.pixels[i * 4 + 3].to_int()
+    round_alpha = round_alpha + round_canvas.pixels[i * 4 + 3].to_int()
+  }
+  inspect(round_alpha > butt_alpha, content="true")
+}
+
+///|
+test "round join context differs from miter on L-path" {
+  // Use a 135-degree turn and aa=true for measurable round/miter divergence.
+  let miter_canvas = @canvas.Canvas::new(24, 24, antialias=true)
+  let ctx_m = miter_canvas.context()
+  ctx_m.set_stroke_style(@canvas.Color::rgb(0, 0, 0))
+  ctx_m.set_line_width(6.0)
+  ctx_m.set_line_join(@canvas.LineJoin::Miter)
+  ctx_m.begin_path()
+  ctx_m.move_to(4.0, 4.0)
+  ctx_m.line_to(20.0, 4.0)
+  ctx_m.line_to(4.0, 20.0)
+  ctx_m.stroke()
+  let round_canvas = @canvas.Canvas::new(24, 24, antialias=true)
+  let ctx_r = round_canvas.context()
+  ctx_r.set_stroke_style(@canvas.Color::rgb(0, 0, 0))
+  ctx_r.set_line_width(6.0)
+  ctx_r.set_line_join(@canvas.LineJoin::Round)
+  ctx_r.begin_path()
+  ctx_r.move_to(4.0, 4.0)
+  ctx_r.line_to(20.0, 4.0)
+  ctx_r.line_to(4.0, 20.0)
+  ctx_r.stroke()
+  // Canvas byte-equality check: they should NOT be byte-equal because
+  // round join produces a different polygon at the corner.
+  let mut equal = true
+  for i in 0..<(24 * 24 * 4) {
+    if miter_canvas.pixels[i] != round_canvas.pixels[i] {
+      equal = false
+    }
+  }
+  inspect(equal, content="false")
+}

@@ -118,3 +118,77 @@ test "existing set_fill_style with Color still works" {
     ),
   )
 }
+
+///|
+test "clip restricts fill_rect to clipped region" {
+  let canvas = @canvas.Canvas::new(8, 8, antialias=false)
+  let ctx = canvas.context()
+  ctx.set_fill_style(@canvas.Color::rgb(255, 0, 0))
+  // Clip to a 4x4 area at (2, 2).
+  ctx.begin_path()
+  ctx.rect(2.0, 2.0, 4.0, 4.0)
+  ctx.clip()
+  // Fill the whole canvas.
+  ctx.fill_rect(0.0, 0.0, 8.0, 8.0)
+  // Inside the clip — red.
+  inspect(
+    canvas.pixels[(3 * 8 + 3) * 4],
+    content=(
+      #|b'\xFF'
+    ),
+  )
+  // Outside the clip — untouched (black, alpha 0).
+  inspect(canvas.pixels[(0 * 8 + 0) * 4 + 3], content="b'\\x00'")
+  inspect(canvas.pixels[(7 * 8 + 7) * 4 + 3], content="b'\\x00'")
+}
+
+///|
+test "save + restore rolls back clip" {
+  let canvas = @canvas.Canvas::new(8, 8, antialias=false)
+  let ctx = canvas.context()
+  ctx.set_fill_style(@canvas.Color::rgb(0, 255, 0))
+  ctx.save()
+  ctx.begin_path()
+  ctx.rect(2.0, 2.0, 4.0, 4.0)
+  ctx.clip()
+  // Red fill is restricted to the 4x4 clip.
+  ctx.set_fill_style(@canvas.Color::rgb(255, 0, 0))
+  ctx.fill_rect(0.0, 0.0, 8.0, 8.0)
+  ctx.restore()
+  // Clip is gone, green fill covers everything (including the red area,
+  // so the red is overwritten).
+  ctx.set_fill_style(@canvas.Color::rgb(0, 255, 0))
+  ctx.fill_rect(0.0, 0.0, 8.0, 8.0)
+  // Corner (0, 0) is now green.
+  inspect(
+    canvas.pixels[0 + 1],
+    content=(
+      #|b'\xFF'
+    ),
+  )
+  // Previously-clipped center (3, 3) is also green now.
+  inspect(
+    canvas.pixels[(3 * 8 + 3) * 4 + 1],
+    content=(
+      #|b'\xFF'
+    ),
+  )
+}
+
+///|
+test "clear_rect bypasses clip" {
+  let canvas = @canvas.Canvas::new(4, 4, antialias=false)
+  let ctx = canvas.context()
+  ctx.set_fill_style(@canvas.Color::rgb(255, 255, 255))
+  ctx.fill_rect(0.0, 0.0, 4.0, 4.0)
+  // All white.
+  ctx.begin_path()
+  ctx.rect(1.0, 1.0, 2.0, 2.0)
+  ctx.clip()
+  // Clear the full canvas — should zero everything, not just the clip region.
+  ctx.clear_rect(0.0, 0.0, 4.0, 4.0)
+  // Corner (0, 0) outside the clip — should be 0 (cleared despite clip).
+  inspect(canvas.pixels[0], content="b'\\x00'")
+  // Clip center (1, 1) — should also be 0.
+  inspect(canvas.pixels[(1 * 4 + 1) * 4], content="b'\\x00'")
+}

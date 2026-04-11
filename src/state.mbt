@@ -67,8 +67,8 @@ pub fn TextBaseline::all() -> Array[TextBaseline] {
 /// Mutable drawing state maintained by `Context`.
 /// Snapshots of this struct are pushed onto a stack by `save`/`restore`.
 pub struct DrawState {
-  mut fill_style : Color
-  mut stroke_style : Color
+  mut fill_style : FillStyle
+  mut stroke_style : FillStyle
   mut line_width : Double
   mut global_alpha : Double
   mut transform : Matrix2D
@@ -81,8 +81,8 @@ pub struct DrawState {
 ///|
 pub fn DrawState::default() -> DrawState {
   {
-    fill_style: Color::black(),
-    stroke_style: Color::black(),
+    fill_style: FillStyle::Solid(Color::black()),
+    stroke_style: FillStyle::Solid(Color::black()),
     line_width: 1.0,
     global_alpha: 1.0,
     transform: Matrix2D::identity(),

@@ -72,7 +72,14 @@ pub fn Context::fill_text(
     Some(f) => f
   }
   let size = self.state.font_size
-  let color = self.state.fill_style
+  // Text rendering uses a single tint color. For solid fills we use the
+  // color directly; for gradient fills we fall back to the first stop
+  // (gradient-tinted text is a future enhancement).
+  let color = match self.state.fill_style {
+    FillStyle::Solid(c) => c
+    FillStyle::Linear(g) => g.stops[0].color
+    FillStyle::Radial(g) => g.stops[0].color
+  }
   let global_alpha = self.state.global_alpha
   let pixels = self.canvas.pixels
   let cw = self.canvas.width

@@ -38,27 +38,29 @@ fn build_edges(polylines : Array[Array[(Double, Double)]]) -> Array[Edge] {
 
 ///|
 /// Fill polylines using non-zero winding. AA off: each pixel is fully covered
-/// (coverage == 256) or not covered at all.
-///
-/// The `aa` parameter is ignored in Task 14. Task 15 supplies the AA variant
-/// via `fill_polylines_aa`.
+/// (coverage == 256) or not covered at all. Gradient fills sample per pixel
+/// after inverse-transforming the pixel center into user space.
 pub fn fill_polylines(
   pixels : FixedArray[Byte],
   width : Int,
   height : Int,
   polylines : Array[Array[(Double, Double)]],
-  color : Color,
+  style : FillStyle,
+  matrix : Matrix2D,
   global_alpha : Double,
   aa : Bool,
 ) -> Unit {
   if aa {
-    fill_polylines_aa(pixels, width, height, polylines, color, global_alpha)
+    fill_polylines_aa(
+      pixels, width, height, polylines, style, matrix, global_alpha,
+    )
     return
   }
   let edges = build_edges(polylines)
   if edges.length() == 0 {
     return
   }
+  let matrix_inv = matrix.invert()
   // Vertical bounds, clipped to the framebuffer.
   let mut y_min = height
   let mut y_max = 0
@@ -110,6 +112,12 @@ pub fn fill_polylines(
         let ix1 = ix1_d.ceil().to_int()
         for x_pix in ix0..<ix1 {
           let offset = (y * width + x_pix) * 4
+          let color = resolve_color(
+            style,
+            matrix_inv,
+            x_pix.to_double() + 0.5,
+            y.to_double() + 0.5,
+          )
           blend_over(pixels, offset, color, 256, global_alpha)
         }
       }
@@ -128,13 +136,15 @@ fn fill_polylines_aa(
   width : Int,
   height : Int,
   polylines : Array[Array[(Double, Double)]],
-  color : Color,
+  style : FillStyle,
+  matrix : Matrix2D,
   global_alpha : Double,
 ) -> Unit {
   let edges = build_edges(polylines)
   if edges.length() == 0 {
     return
   }
+  let matrix_inv = matrix.invert()
   // Vertical bounds clipped to framebuffer.
   let mut y_min = height
   let mut y_max = 0
@@ -224,9 +234,47 @@ fn fill_polylines_aa(
       if c > 0 {
         let c_clamped = if c > 256 { 256 } else { c }
         let offset = (y * width + px) * 4
+        let color = resolve_color(
+          style,
+          matrix_inv,
+          px.to_double() + 0.5,
+          y.to_double() + 0.5,
+        )
         blend_over(pixels, offset, color, c_clamped, global_alpha)
       }
     }
+  }
+}
+
+///|
+/// Returns the fill color at device-space pixel center `(dev_x, dev_y)` for
+/// the given fill style. For gradient variants, the pixel center is
+/// inverse-transformed through `matrix_inv` before sampling. If the matrix
+/// was singular (`matrix_inv is None`), gradient pixels become transparent.
+fn resolve_color(
+  style : FillStyle,
+  matrix_inv : Matrix2D?,
+  dev_x : Double,
+  dev_y : Double,
+) -> Color {
+  match style {
+    FillStyle::Solid(c) => c
+    FillStyle::Linear(g) =>
+      match matrix_inv {
+        Some(inv) => {
+          let (u, v) = inv.transform_point(dev_x, dev_y)
+          sample_linear(g, u, v)
+        }
+        None => Color::transparent()
+      }
+    FillStyle::Radial(g) =>
+      match matrix_inv {
+        Some(inv) => {
+          let (u, v) = inv.transform_point(dev_x, dev_y)
+          sample_radial(g, u, v)
+        }
+        None => Color::transparent()
+      }
   }
 }
 
@@ -239,8 +287,9 @@ pub fn stroke_polylines(
   width : Int,
   height : Int,
   polylines : Array[Array[(Double, Double)]],
-  color : Color,
+  style : FillStyle,
   line_width : Double,
+  matrix : Matrix2D,
   global_alpha : Double,
   aa : Bool,
 ) -> Unit {
@@ -315,7 +364,9 @@ pub fn stroke_polylines(
       outlined.push(polygon)
     }
   }
-  fill_polylines(pixels, width, height, outlined, color, global_alpha, aa)
+  fill_polylines(
+    pixels, width, height, outlined, style, matrix, global_alpha, aa,
+  )
 }
 
 ///|

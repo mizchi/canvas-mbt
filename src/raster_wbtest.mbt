@@ -4,7 +4,16 @@ test "fill rect 1x1 at (0,0) without AA" {
   let polylines : Array[Array[(Double, Double)]] = [
     [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0), (0.0, 0.0)],
   ]
-  fill_polylines(pixels, 4, 4, polylines, Color::rgb(255, 0, 0), 1.0, false)
+  fill_polylines(
+    pixels,
+    4,
+    4,
+    polylines,
+    FillStyle::Solid(Color::rgb(255, 0, 0)),
+    Matrix2D::identity(),
+    1.0,
+    false,
+  )
   inspect(pixels[0], content="b'\\xFF'")
   inspect(pixels[3], content="b'\\xFF'")
   // next pixel must remain clear
@@ -17,7 +26,16 @@ test "fill rect 2x2 at (1,1) without AA" {
   let polylines : Array[Array[(Double, Double)]] = [
     [(1.0, 1.0), (3.0, 1.0), (3.0, 3.0), (1.0, 3.0), (1.0, 1.0)],
   ]
-  fill_polylines(pixels, 4, 4, polylines, Color::rgb(0, 255, 0), 1.0, false)
+  fill_polylines(
+    pixels,
+    4,
+    4,
+    polylines,
+    FillStyle::Solid(Color::rgb(0, 255, 0)),
+    Matrix2D::identity(),
+    1.0,
+    false,
+  )
   // (1,1) green
   inspect(pixels[(1 * 4 + 1) * 4 + 1], content="b'\\xFF'")
   // (2,2) green
@@ -32,7 +50,16 @@ test "AA triangle produces partial coverage on edge" {
   let polylines : Array[Array[(Double, Double)]] = [
     [(0.0, 0.0), (8.0, 0.0), (0.0, 8.0), (0.0, 0.0)],
   ]
-  fill_polylines(pixels, 8, 8, polylines, Color::rgb(255, 255, 255), 1.0, true)
+  fill_polylines(
+    pixels,
+    8,
+    8,
+    polylines,
+    FillStyle::Solid(Color::rgb(255, 255, 255)),
+    Matrix2D::identity(),
+    1.0,
+    true,
+  )
   // Count pixels whose alpha is strictly between 0 and 255 — that's the AA
   // border we expect for a diagonal edge.
   let mut partial = 0
@@ -54,8 +81,9 @@ test "stroke horizontal line writes to the row band" {
     8,
     8,
     polylines,
-    Color::rgb(255, 255, 255),
+    FillStyle::Solid(Color::rgb(255, 255, 255)),
     2.0,
+    Matrix2D::identity(),
     1.0,
     false,
   )

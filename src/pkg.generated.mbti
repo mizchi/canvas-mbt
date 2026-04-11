@@ -13,7 +13,7 @@ pub fn clear_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]
 
 pub fn draw_image_raw(FixedArray[Byte], Int, Int, @image.ImageData, Double, Double, Double, Double, Double, Double, Double, Double, Matrix2D, Double, Bool) -> Unit
 
-pub fn fill_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]], Color, Double, Bool) -> Unit
+pub fn fill_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]], FillStyle, Matrix2D, Double, Bool) -> Unit
 
 pub fn flatten(Array[PathCmd], Matrix2D, Double) -> Array[Array[(Double, Double)]]
 
@@ -23,7 +23,7 @@ pub fn sample_linear(LinearGradient, Double, Double) -> Color
 
 pub fn sample_radial(RadialGradient, Double, Double) -> Color
 
-pub fn stroke_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]], Color, Double, Double, Bool) -> Unit
+pub fn stroke_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]], FillStyle, Double, Matrix2D, Double, Bool) -> Unit
 
 // Errors
 pub suberror ColorParseError {
@@ -93,10 +93,12 @@ pub fn Context::rotate(Self, Double) -> Unit
 pub fn Context::save(Self) -> Unit
 pub fn Context::scale(Self, Double, Double) -> Unit
 pub fn Context::set_fill_style(Self, Color) -> Unit
+pub fn Context::set_fill_style_of(Self, FillStyle) -> Unit
 pub fn Context::set_font(Self, @font.TTFont, Double) -> Unit
 pub fn Context::set_global_alpha(Self, Double) -> Unit
 pub fn Context::set_line_width(Self, Double) -> Unit
 pub fn Context::set_stroke_style(Self, Color) -> Unit
+pub fn Context::set_stroke_style_of(Self, FillStyle) -> Unit
 pub fn Context::set_text_align(Self, TextAlign) -> Unit
 pub fn Context::set_text_baseline(Self, TextBaseline) -> Unit
 pub fn Context::set_transform(Self, Double, Double, Double, Double, Double, Double) -> Unit
@@ -107,8 +109,8 @@ pub fn Context::transform(Self, Double, Double, Double, Double, Double, Double) 
 pub fn Context::translate(Self, Double, Double) -> Unit
 
 pub struct DrawState {
-  mut fill_style : Color
-  mut stroke_style : Color
+  mut fill_style : FillStyle
+  mut stroke_style : FillStyle
   mut line_width : Double
   mut global_alpha : Double
   mut transform : Matrix2D

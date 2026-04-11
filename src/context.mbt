@@ -19,12 +19,22 @@ pub fn Context::new(canvas : Canvas) -> Context {
 
 ///|
 pub fn Context::set_fill_style(self : Context, c : Color) -> Unit {
-  self.state.fill_style = c
+  self.state.fill_style = FillStyle::Solid(c)
 }
 
 ///|
 pub fn Context::set_stroke_style(self : Context, c : Color) -> Unit {
-  self.state.stroke_style = c
+  self.state.stroke_style = FillStyle::Solid(c)
+}
+
+///|
+pub fn Context::set_fill_style_of(self : Context, style : FillStyle) -> Unit {
+  self.state.fill_style = style
+}
+
+///|
+pub fn Context::set_stroke_style_of(self : Context, style : FillStyle) -> Unit {
+  self.state.stroke_style = style
 }
 
 ///|
@@ -133,6 +143,7 @@ pub fn Context::fill_path(self : Context, path : Path2D) -> Unit {
     self.canvas.height,
     polylines,
     self.state.fill_style,
+    self.state.transform,
     self.state.global_alpha,
     self.canvas.antialias,
   )
@@ -148,6 +159,7 @@ pub fn Context::stroke_path(self : Context, path : Path2D) -> Unit {
     polylines,
     self.state.stroke_style,
     self.state.line_width,
+    self.state.transform,
     self.state.global_alpha,
     self.canvas.antialias,
   )

@@ -357,39 +357,87 @@ pub fn stroke_polylines(
       let avg_nx = (in_nx_raw + out_nx_raw) * 0.5
       let avg_ny = (in_ny_raw + out_ny_raw) * 0.5
       let avg_len_sq = avg_nx * avg_nx + avg_ny * avg_ny
-      let (off_x, off_y) = if is_start || is_end {
+      if (is_start || is_end) && line_cap == LineCap::Round {
+        // Round cap: push N+1 arc points into `left` only. The arc samples
+        // between the butt-left normal and the outward tangent via cos/sin,
+        // forming a semicircle. At a start cap we traverse from butt-left
+        // (theta=0) through the outward tangent to butt-right (theta=pi),
+        // which matches the polygon's left-then-right order; at an end cap
+        // we reverse that traversal so the polygon enters at butt-right and
+        // exits at butt-left back toward the previous vertex.
         let nxv = if is_start { out_nx_raw } else { in_nx_raw }
         let nyv = if is_start { out_ny_raw } else { in_ny_raw }
-        (nxv * half_w, nyv * half_w)
-      } else if avg_len_sq < 1.0e-12 {
-        (in_nx_raw * half_w, in_ny_raw * half_w)
-      } else {
-        let dot = avg_nx * in_nx_raw + avg_ny * in_ny_raw
-        if dot < 1.0 / miter_limit {
-          (in_nx_raw * half_w, in_ny_raw * half_w)
-        } else {
-          let factor = half_w / dot
-          (avg_nx * factor, avg_ny * factor)
-        }
-      }
-      let (shift_x, shift_y) = if (is_start || is_end) &&
-        line_cap == LineCap::Square {
+        // Outward tangent direction (away from the path center).
         let (tx_raw, ty_raw) = if is_start {
           (-out_dx, -out_dy)
         } else {
           (in_dx, in_dy)
         }
         let tlen = (tx_raw * tx_raw + ty_raw * ty_raw).sqrt()
-        if tlen == 0.0 {
-          (0.0, 0.0)
-        } else {
-          (tx_raw * half_w / tlen, ty_raw * half_w / tlen)
+        let tx = if tlen == 0.0 { 0.0 } else { tx_raw / tlen }
+        let ty = if tlen == 0.0 { 0.0 } else { ty_raw / tlen }
+        // Arc sample count scales with half_w.
+        let n_segs = {
+          let m = (@math.PI * half_w / 2.0).ceil().to_int()
+          if m < 4 {
+            4
+          } else {
+            m
+          }
         }
+        // Orientation sign: +1 for start (butt-left -> butt-right),
+        // -1 for end (butt-right -> butt-left).
+        let sign = if is_start { 1.0 } else { -1.0 }
+        for k in 0..<=n_segs {
+          let theta = @math.PI * k.to_double() / n_segs.to_double()
+          let c = @math.cos(theta)
+          let s = @math.sin(theta)
+          let rx = sign * c * nxv + s * tx
+          let ry = sign * c * nyv + s * ty
+          left.push((x + rx * half_w, y + ry * half_w))
+        }
+        // NOTHING pushed to `right` — the arc already covers both sides.
+      } else if is_start || is_end {
+        // Butt or Square endpoint.
+        let nxv = if is_start { out_nx_raw } else { in_nx_raw }
+        let nyv = if is_start { out_ny_raw } else { in_ny_raw }
+        let off_x = nxv * half_w
+        let off_y = nyv * half_w
+        let (shift_x, shift_y) = if line_cap == LineCap::Square {
+          let (tx_raw, ty_raw) = if is_start {
+            (-out_dx, -out_dy)
+          } else {
+            (in_dx, in_dy)
+          }
+          let tlen = (tx_raw * tx_raw + ty_raw * ty_raw).sqrt()
+          if tlen == 0.0 {
+            (0.0, 0.0)
+          } else {
+            (tx_raw * half_w / tlen, ty_raw * half_w / tlen)
+          }
+        } else {
+          (0.0, 0.0)
+        }
+        left.push((x + off_x + shift_x, y + off_y + shift_y))
+        right.push((x - off_x + shift_x, y - off_y + shift_y))
+      } else if avg_len_sq < 1.0e-12 {
+        // Interior collinear — fallback.
+        let off_x = in_nx_raw * half_w
+        let off_y = in_ny_raw * half_w
+        left.push((x + off_x, y + off_y))
+        right.push((x - off_x, y - off_y))
       } else {
-        (0.0, 0.0)
+        // Interior miter (with bevel fallback).
+        let dot = avg_nx * in_nx_raw + avg_ny * in_ny_raw
+        let (off_x, off_y) = if dot < 1.0 / miter_limit {
+          (in_nx_raw * half_w, in_ny_raw * half_w)
+        } else {
+          let factor = half_w / dot
+          (avg_nx * factor, avg_ny * factor)
+        }
+        left.push((x + off_x, y + off_y))
+        right.push((x - off_x, y - off_y))
       }
-      left.push((x + off_x + shift_x, y + off_y + shift_y))
-      right.push((x - off_x + shift_x, y - off_y + shift_y))
     }
     // Explicit polygon close sequence.
     let polygon : Array[(Double, Double)] = []

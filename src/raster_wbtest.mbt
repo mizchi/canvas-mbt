@@ -415,3 +415,37 @@ test "square cap extends stroke past endpoint" {
   inspect(pixels_butt[idx_right], content="b'\\x00'")
   inspect(pixels_square[idx_right] > b'\x00', content="true")
 }
+
+///|
+test "round cap is between butt and square in pixel extent" {
+  let polylines : Array[Array[(Double, Double)]] = [[(4.0, 4.0), (12.0, 4.0)]]
+  let caps = [LineCap::Butt, LineCap::Round, LineCap::Square]
+  let counts : Array[Int] = [0, 0, 0]
+  for ci in 0..<caps.length() {
+    let pixels = FixedArray::make(16 * 8 * 4, b'\x00')
+    stroke_polylines(
+      pixels,
+      16,
+      8,
+      polylines,
+      FillStyle::Solid(Color::rgb(255, 255, 255)),
+      4.0,
+      caps[ci],
+      LineJoin::Miter,
+      Matrix2D::identity(),
+      None,
+      1.0,
+      false,
+    )
+    let mut n = 0
+    for i in 0..<(16 * 8) {
+      if pixels[i * 4 + 3] > b'\x00' {
+        n = n + 1
+      }
+    }
+    counts[ci] = n
+  }
+  // Round cap should fill more pixels than butt but fewer than square.
+  inspect(counts[1] > counts[0], content="true")
+  inspect(counts[1] < counts[2], content="true")
+}

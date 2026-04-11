@@ -548,3 +548,61 @@ test "round join fills outer corner smoothly" {
   // Round should differ from bevel (proves arc is actually generated).
   inspect(counts[1] != counts[2], content="true")
 }
+
+///|
+test "near-horizontal edge is not dropped" {
+  // Triangle with all vertices between y=3 and y=4, so its edges are
+  // sub-pixel in height. The edges (0, 3.1) -> (6, 3.9) and
+  // (2, 3.8) -> (0, 3.1) both cross y = 3.5 (pixel row 3 center),
+  // so at least one pixel on row 3 should be filled. (The vertices
+  // are picked to be non-collinear so the triangle has non-zero area.)
+  let pixels = FixedArray::make(8 * 8 * 4, b'\x00')
+  let polylines : Array[Array[(Double, Double)]] = [
+    [(0.0, 3.1), (6.0, 3.9), (2.0, 3.8), (0.0, 3.1)],
+  ]
+  fill_polylines(
+    pixels,
+    8,
+    8,
+    polylines,
+    FillStyle::Solid(Color::rgb(255, 255, 255)),
+    Matrix2D::identity(),
+    None,
+    1.0,
+    false,
+  )
+  let mut any_filled = false
+  for x in 0..<8 {
+    if pixels[(3 * 8 + x) * 4 + 3] > b'\x00' {
+      any_filled = true
+    }
+  }
+  inspect(any_filled, content="true")
+}
+
+///|
+test "half-integer vertical edge fills correct rows" {
+  // Rectangle from (2, 2.5) to (6, 4.5). Its vertical edges span
+  // y=[2.5, 4.5). Scanline centers: row 2 center = 2.5 (boundary,
+  // included in half-open [sy, ey)), row 3 center = 3.5 (interior),
+  // row 4 center = 4.5 (upper boundary, excluded).
+  // Expected: rows 2 and 3 filled, row 4 NOT filled.
+  let pixels = FixedArray::make(8 * 8 * 4, b'\x00')
+  let polylines : Array[Array[(Double, Double)]] = [
+    [(2.0, 2.5), (6.0, 2.5), (6.0, 4.5), (2.0, 4.5), (2.0, 2.5)],
+  ]
+  fill_polylines(
+    pixels,
+    8,
+    8,
+    polylines,
+    FillStyle::Solid(Color::rgb(255, 255, 255)),
+    Matrix2D::identity(),
+    None,
+    1.0,
+    false,
+  )
+  inspect(pixels[(2 * 8 + 3) * 4 + 3] > b'\x00', content="true")
+  inspect(pixels[(3 * 8 + 3) * 4 + 3] > b'\x00', content="true")
+  inspect(pixels[(4 * 8 + 3) * 4 + 3], content="b'\\x00'")
+}

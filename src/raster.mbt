@@ -22,8 +22,8 @@ fn build_edges(polylines : Array[Array[(Double, Double)]]) -> Array[Edge] {
           } else {
             (y1, y0, x1, x0, -1)
           }
-          let y_top = sy.ceil().to_int()
-          let y_bot = ey.ceil().to_int()
+          let y_top = (sy - 0.5).ceil().to_int()
+          let y_bot = (ey - 0.5).ceil().to_int()
           if y_top < y_bot {
             let slope = (ex - sx) / (ey - sy)
             let x_at_top = sx + slope * (y_top.to_double() - sy)

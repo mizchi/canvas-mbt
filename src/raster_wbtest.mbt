@@ -314,3 +314,55 @@ test "dash_polylines simple line offset 0" {
   inspect(result[2][0], content="(8, 0)")
   inspect(result[2][1], content="(10, 0)")
 }
+
+///|
+test "dash_polylines phase offset shifts start" {
+  let polylines : Array[Array[(Double, Double)]] = [[(0.0, 0.0), (10.0, 0.0)]]
+  // offset 1 into [2, 2]: first on segment is only 1 unit wide ([0..1]),
+  // then off 2 ([1..3]), on 2 ([3..5]), off 2 ([5..7]), on 2 ([7..9]),
+  // off 1 ([9..10]).
+  // So result is 3 polylines: [0..1], [3..5], [7..9].
+  let result = dash_polylines(polylines, [2.0, 2.0], 1.0)
+  inspect(result.length(), content="3")
+  inspect(result[0][0], content="(0, 0)")
+  inspect(result[0][1], content="(1, 0)")
+  inspect(
+    result[1][0],
+    content=(
+      #|(3.0000000000000004, 0)
+    ),
+  )
+  inspect(result[1][1], content="(5, 0)")
+  inspect(result[2][0], content="(7, 0)")
+  inspect(result[2][1], content="(9, 0)")
+}
+
+///|
+test "dash_polylines multi-segment L shape" {
+  // L from (0,0) to (5,0) to (5,5), dash [3, 2].
+  // Expect at least 2 on polylines (the dash walker may split or not
+  // at the corner depending on dash phase at distance 5).
+  let polylines : Array[Array[(Double, Double)]] = [
+    [(0.0, 0.0), (5.0, 0.0), (5.0, 5.0)],
+  ]
+  let result = dash_polylines(polylines, [3.0, 2.0], 0.0)
+  inspect(result.length() >= 2, content="true")
+  // First on polyline starts at (0, 0).
+  inspect(result[0][0], content="(0, 0)")
+}
+
+///|
+test "dash_polylines per-sub-polyline phase reset" {
+  // Two separate sub-polylines, each 4 long, dash [2, 2].
+  // Each should start fresh with an "on" segment [0..2].
+  let polylines : Array[Array[(Double, Double)]] = [
+    [(0.0, 0.0), (4.0, 0.0)],
+    [(0.0, 10.0), (4.0, 10.0)],
+  ]
+  let result = dash_polylines(polylines, [2.0, 2.0], 0.0)
+  inspect(result.length(), content="2")
+  inspect(result[0][0], content="(0, 0)")
+  inspect(result[0][1], content="(2, 0)")
+  inspect(result[1][0], content="(0, 10)")
+  inspect(result[1][1], content="(2, 10)")
+}

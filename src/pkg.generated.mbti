@@ -139,6 +139,8 @@ pub struct DrawState {
   mut clip : ClipMask?
   mut line_dash : Array[Double]
   mut line_dash_offset : Double
+  line_cap : LineCap
+  line_join : LineJoin
 }
 pub fn DrawState::default() -> Self
 pub fn DrawState::snapshot(Self) -> Self
@@ -152,6 +154,22 @@ pub fn FillStyle::linear(LinearGradient) -> Self
 pub fn FillStyle::radial(RadialGradient) -> Self
 pub fn FillStyle::solid(Color) -> Self
 pub impl Show for FillStyle
+
+pub enum LineCap {
+  Butt
+  Round
+  Square
+} derive(Eq)
+pub fn LineCap::all() -> Array[Self]
+pub impl Show for LineCap
+
+pub enum LineJoin {
+  Miter
+  Round
+  Bevel
+} derive(Eq)
+pub fn LineJoin::all() -> Array[Self]
+pub impl Show for LineJoin
 
 pub struct LinearGradient {
   x0 : Double

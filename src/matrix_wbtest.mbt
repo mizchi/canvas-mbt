@@ -64,3 +64,17 @@ test "singular matrix has no inverse" {
   let m = Matrix2D::identity().scale(0.0, 0.0)
   inspect(m.invert(), content="None")
 }
+
+///|
+test "LineCap Show" {
+  inspect(LineCap::Butt, content="Butt")
+  inspect(LineCap::Round, content="Round")
+  inspect(LineCap::Square, content="Square")
+}
+
+///|
+test "LineJoin Show" {
+  inspect(LineJoin::Miter, content="Miter")
+  inspect(LineJoin::Round, content="Round")
+  inspect(LineJoin::Bevel, content="Bevel")
+}

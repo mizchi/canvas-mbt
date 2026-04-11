@@ -64,6 +64,54 @@ pub fn TextBaseline::all() -> Array[TextBaseline] {
 }
 
 ///|
+/// Shape at the endpoints of a stroked path (and each dashed on-segment).
+/// Matches HTML Canvas `CanvasRenderingContext2D.lineCap`.
+pub enum LineCap {
+  Butt
+  Round
+  Square
+} derive(Eq)
+
+///|
+pub impl Show for LineCap with output(self, logger) {
+  match self {
+    Butt => logger.write_string("Butt")
+    Round => logger.write_string("Round")
+    Square => logger.write_string("Square")
+  }
+}
+
+///|
+/// Materializes every LineCap variant once. Used to silence
+/// `unused_constructor` warnings under `--deny-warn`.
+pub fn LineCap::all() -> Array[LineCap] {
+  [LineCap::Butt, LineCap::Round, LineCap::Square]
+}
+
+///|
+/// Shape at interior vertices (corners) of a stroked path. Matches HTML
+/// Canvas `CanvasRenderingContext2D.lineJoin`.
+pub enum LineJoin {
+  Miter
+  Round
+  Bevel
+} derive(Eq)
+
+///|
+pub impl Show for LineJoin with output(self, logger) {
+  match self {
+    Miter => logger.write_string("Miter")
+    Round => logger.write_string("Round")
+    Bevel => logger.write_string("Bevel")
+  }
+}
+
+///|
+pub fn LineJoin::all() -> Array[LineJoin] {
+  [LineJoin::Miter, LineJoin::Round, LineJoin::Bevel]
+}
+
+///|
 /// Mutable drawing state maintained by `Context`.
 /// Snapshots of this struct are pushed onto a stack by `save`/`restore`.
 pub struct DrawState {
@@ -79,6 +127,8 @@ pub struct DrawState {
   mut clip : ClipMask?
   mut line_dash : Array[Double]
   mut line_dash_offset : Double
+  line_cap : LineCap
+  line_join : LineJoin
 }
 
 ///|
@@ -96,6 +146,8 @@ pub fn DrawState::default() -> DrawState {
     clip: None,
     line_dash: [],
     line_dash_offset: 0.0,
+    line_cap: LineCap::Butt,
+    line_join: LineJoin::Miter,
   }
 }
 
@@ -125,5 +177,7 @@ pub fn DrawState::snapshot(self : DrawState) -> DrawState {
       copy
     },
     line_dash_offset: self.line_dash_offset,
+    line_cap: self.line_cap,
+    line_join: self.line_join,
   }
 }

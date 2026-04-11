@@ -4,7 +4,8 @@
   "deps": {
     "mizchi/font": "0.7.0",
     "mizchi/image": "0.3.0",
-    "moonbitlang/x": "0.4.40"
+    "moonbitlang/x": "0.4.40",
+    "mizchi/pixelmatch": "0.4.1"
   },
   "readme": "src/README.mbt.md",
   "repository": "https://github.com/mizchi/canvas-mbt",

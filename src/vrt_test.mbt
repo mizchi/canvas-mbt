@@ -274,3 +274,58 @@ fn scene_clip_save_restore() -> @canvas.Canvas {
 test "VRT clip_save_restore" {
   assert_matches_golden(scene_clip_save_restore(), "clip_save_restore")
 }
+
+///|
+fn scene_dashed_line() -> @canvas.Canvas {
+  let canvas = @canvas.Canvas::new(16, 16, antialias=false)
+  let ctx = canvas.context()
+  ctx.set_stroke_style(@canvas.Color::rgb(0, 0, 0))
+  ctx.set_line_width(1.0)
+  ctx.set_line_dash([3.0, 2.0])
+  ctx.begin_path()
+  ctx.move_to(1.0, 8.0)
+  ctx.line_to(15.0, 8.0)
+  ctx.stroke()
+  canvas
+}
+
+///|
+test "VRT dashed_line" {
+  assert_matches_golden(scene_dashed_line(), "dashed_line")
+}
+
+///|
+fn scene_dashed_rect() -> @canvas.Canvas {
+  let canvas = @canvas.Canvas::new(16, 16, antialias=false)
+  let ctx = canvas.context()
+  ctx.set_stroke_style(@canvas.Color::rgb(0, 0, 0))
+  ctx.set_line_width(1.0)
+  ctx.set_line_dash([2.0, 2.0])
+  ctx.stroke_rect(2.0, 2.0, 12.0, 12.0)
+  canvas
+}
+
+///|
+test "VRT dashed_rect" {
+  assert_matches_golden(scene_dashed_rect(), "dashed_rect")
+}
+
+///|
+fn scene_dashed_offset() -> @canvas.Canvas {
+  let canvas = @canvas.Canvas::new(16, 16, antialias=false)
+  let ctx = canvas.context()
+  ctx.set_stroke_style(@canvas.Color::rgb(0, 0, 0))
+  ctx.set_line_width(1.0)
+  ctx.set_line_dash([3.0, 2.0])
+  ctx.set_line_dash_offset(1.0)
+  ctx.begin_path()
+  ctx.move_to(1.0, 8.0)
+  ctx.line_to(15.0, 8.0)
+  ctx.stroke()
+  canvas
+}
+
+///|
+test "VRT dashed_offset" {
+  assert_matches_golden(scene_dashed_offset(), "dashed_offset")
+}

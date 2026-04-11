@@ -456,3 +456,149 @@ pub fn intersect_clip(dst : ClipMask, src : ClipMask) -> Unit {
     dst.data[i] = ((a * b + 127) / 255).to_byte()
   }
 }
+
+///|
+/// Rasterize `polylines` into `target.data` as an 8-bit coverage field.
+/// Writes (not multiplies) per-pixel coverage for the non-zero winding
+/// interior. Caller must pre-zero `target` if it was freshly `ClipMask::new`'d
+/// (which starts at 255). When `aa` is true, coverage is computed via 4x4
+/// supersampling matching `fill_polylines_aa`.
+pub fn rasterize_clip(
+  target : ClipMask,
+  polylines : Array[Array[(Double, Double)]],
+  aa : Bool,
+) -> Unit {
+  let edges = build_edges(polylines)
+  if edges.length() == 0 {
+    return
+  }
+  let width = target.width
+  let height = target.height
+  let mut y_min = height
+  let mut y_max = 0
+  for e in edges {
+    if e.y_top < y_min {
+      y_min = e.y_top
+    }
+    if e.y_bot > y_max {
+      y_max = e.y_bot
+    }
+  }
+  if y_min < 0 {
+    y_min = 0
+  }
+  if y_max > height {
+    y_max = height
+  }
+  if aa {
+    let coverage : FixedArray[Int] = FixedArray::make(width, 0)
+    for y in y_min..<y_max {
+      for i in 0..<width {
+        coverage[i] = 0
+      }
+      for sy in 0..<4 {
+        let sample_y = y.to_double() + (sy.to_double() + 0.5) / 4.0
+        let active : Array[(Double, Int)] = []
+        for e in edges {
+          if e.y_top.to_double() <= sample_y &&
+            sample_y < e.y_bot.to_double() {
+            let x_at = e.x + e.dx * (sample_y - e.y_top.to_double())
+            active.push((x_at, e.winding))
+          }
+        }
+        let n = active.length()
+        for i in 1..<n {
+          let cur = active[i]
+          let mut j = i
+          while j > 0 && active[j - 1].0 > cur.0 {
+            active[j] = active[j - 1]
+            j = j - 1
+          }
+          active[j] = cur
+        }
+        let mut winding = 0
+        let mut prev_x = 0.0
+        for crossing in active {
+          let (x, w) = crossing
+          if winding != 0 {
+            let x0 = if prev_x < 0.0 { 0.0 } else { prev_x }
+            let x1 = if x > width.to_double() { width.to_double() } else { x }
+            if x0 < x1 {
+              let ix0 = x0.floor().to_int()
+              let ix1 = x1.ceil().to_int()
+              for px in ix0..<ix1 {
+                if px >= 0 && px < width {
+                  let left = if x0 > px.to_double() {
+                    x0
+                  } else {
+                    px.to_double()
+                  }
+                  let right = if x1 < px.to_double() + 1.0 {
+                    x1
+                  } else {
+                    px.to_double() + 1.0
+                  }
+                  let frac = right - left
+                  if frac > 0.0 {
+                    let units = (frac * 64.0 + 0.5).to_int()
+                    coverage[px] = coverage[px] + units
+                  }
+                }
+              }
+            }
+          }
+          winding = winding + w
+          prev_x = x
+        }
+      }
+      for px in 0..<width {
+        let c = coverage[px]
+        if c > 0 {
+          // 0..=256 -> 0..=255 byte.
+          let clamped = if c >= 256 { 255 } else { c * 255 / 256 }
+          target.data[y * width + px] = clamped.to_byte()
+        }
+      }
+    }
+  } else {
+    for y in y_min..<y_max {
+      let active : Array[(Double, Int)] = []
+      for e in edges {
+        if e.y_top <= y && y < e.y_bot {
+          let x_at_center = e.x +
+            e.dx * (y.to_double() + 0.5 - e.y_top.to_double())
+          active.push((x_at_center, e.winding))
+        }
+      }
+      let n = active.length()
+      for i in 1..<n {
+        let cur = active[i]
+        let mut j = i
+        while j > 0 && active[j - 1].0 > cur.0 {
+          active[j] = active[j - 1]
+          j = j - 1
+        }
+        active[j] = cur
+      }
+      let mut winding = 0
+      let mut prev_x = 0.0
+      for crossing in active {
+        let (x, w) = crossing
+        if winding != 0 {
+          let x0 = prev_x
+          let x1 = x
+          let ix0 = if x0 < 0.0 { 0 } else { x0.ceil().to_int() }
+          let ix1_d = if x1 > width.to_double() { width.to_double() } else { x1 }
+          let ix1 = ix1_d.ceil().to_int()
+          for x_pix in ix0..<ix1 {
+            if x_pix >= 0 && x_pix < width {
+              target.data[y * width + x_pix] = b'\xFF'
+            }
+          }
+        }
+        winding = winding + w
+        prev_x = x
+      }
+    }
+  }
+}

@@ -213,3 +213,45 @@ test "linear gradient under rotated CTM varies by row" {
   let row15_g = pixels[(15 * 16 + 0) * 4 + 1].to_int()
   inspect(row0_g != row15_g, content="true")
 }
+
+///|
+test "rasterize_clip fills rectangle AA off" {
+  let mask = ClipMask::new(4, 4)
+  // Start zeroed — caller's responsibility.
+  for i in 0..<mask.data.length() {
+    mask.data[i] = b'\x00'
+  }
+  let polylines : Array[Array[(Double, Double)]] = [
+    [(1.0, 1.0), (3.0, 1.0), (3.0, 3.0), (1.0, 3.0), (1.0, 1.0)],
+  ]
+  rasterize_clip(mask, polylines, false)
+  // Inside (1,1), (2,2) should be 255.
+  inspect(mask.data[1 * 4 + 1], content=(
+    #|b'\xFF'
+  ))
+  inspect(mask.data[2 * 4 + 2], content=(
+    #|b'\xFF'
+  ))
+  // Outside (0,0) stays 0.
+  inspect(mask.data[0], content="b'\\x00'")
+}
+
+///|
+test "rasterize_clip AA produces partial coverage on diagonal edge" {
+  let mask = ClipMask::new(8, 8)
+  for i in 0..<mask.data.length() {
+    mask.data[i] = b'\x00'
+  }
+  let polylines : Array[Array[(Double, Double)]] = [
+    [(0.0, 0.0), (8.0, 0.0), (0.0, 8.0), (0.0, 0.0)],
+  ]
+  rasterize_clip(mask, polylines, true)
+  let mut partial = 0
+  for i in 0..<(8 * 8) {
+    let c = mask.data[i]
+    if c > b'\x00' && c < b'\xFF' {
+      partial = partial + 1
+    }
+  }
+  inspect(partial >= 1, content="true")
+}

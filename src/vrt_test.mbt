@@ -329,3 +329,81 @@ fn scene_dashed_offset() -> @canvas.Canvas {
 test "VRT dashed_offset" {
   assert_matches_golden(scene_dashed_offset(), "dashed_offset")
 }
+
+///|
+fn scene_round_cap() -> @canvas.Canvas {
+  let canvas = @canvas.Canvas::new(16, 16, antialias=true)
+  let ctx = canvas.context()
+  ctx.set_stroke_style(@canvas.Color::rgb(0, 0, 0))
+  ctx.set_line_width(4.0)
+  ctx.set_line_cap(@canvas.LineCap::Round)
+  ctx.begin_path()
+  ctx.move_to(3.0, 8.0)
+  ctx.line_to(13.0, 8.0)
+  ctx.stroke()
+  canvas
+}
+
+///|
+test "VRT round_cap" {
+  assert_matches_golden(scene_round_cap(), "round_cap")
+}
+
+///|
+fn scene_square_cap() -> @canvas.Canvas {
+  let canvas = @canvas.Canvas::new(16, 16, antialias=true)
+  let ctx = canvas.context()
+  ctx.set_stroke_style(@canvas.Color::rgb(0, 0, 0))
+  ctx.set_line_width(4.0)
+  ctx.set_line_cap(@canvas.LineCap::Square)
+  ctx.begin_path()
+  ctx.move_to(3.0, 8.0)
+  ctx.line_to(13.0, 8.0)
+  ctx.stroke()
+  canvas
+}
+
+///|
+test "VRT square_cap" {
+  assert_matches_golden(scene_square_cap(), "square_cap")
+}
+
+///|
+fn scene_round_join() -> @canvas.Canvas {
+  let canvas = @canvas.Canvas::new(16, 16, antialias=true)
+  let ctx = canvas.context()
+  ctx.set_stroke_style(@canvas.Color::rgb(0, 0, 0))
+  ctx.set_line_width(4.0)
+  ctx.set_line_join(@canvas.LineJoin::Round)
+  ctx.begin_path()
+  ctx.move_to(3.0, 3.0)
+  ctx.line_to(13.0, 3.0)
+  ctx.line_to(13.0, 13.0)
+  ctx.stroke()
+  canvas
+}
+
+///|
+test "VRT round_join" {
+  assert_matches_golden(scene_round_join(), "round_join")
+}
+
+///|
+fn scene_dashed_round_cap() -> @canvas.Canvas {
+  let canvas = @canvas.Canvas::new(16, 16, antialias=true)
+  let ctx = canvas.context()
+  ctx.set_stroke_style(@canvas.Color::rgb(0, 0, 0))
+  ctx.set_line_width(3.0)
+  ctx.set_line_dash([5.0, 3.0])
+  ctx.set_line_cap(@canvas.LineCap::Round)
+  ctx.begin_path()
+  ctx.move_to(1.0, 8.0)
+  ctx.line_to(15.0, 8.0)
+  ctx.stroke()
+  canvas
+}
+
+///|
+test "VRT dashed_round_cap" {
+  assert_matches_golden(scene_dashed_round_cap(), "dashed_round_cap")
+}

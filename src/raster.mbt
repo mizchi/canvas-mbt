@@ -3,6 +3,8 @@
 priv struct Edge {
   y_top : Int
   y_bot : Int
+  sy : Double
+  ey : Double
   x : Double
   dx : Double
   winding : Int
@@ -27,7 +29,7 @@ fn build_edges(polylines : Array[Array[(Double, Double)]]) -> Array[Edge] {
           if y_top < y_bot {
             let slope = (ex - sx) / (ey - sy)
             let x_at_top = sx + slope * (y_top.to_double() - sy)
-            edges.push({ y_top, y_bot, x: x_at_top, dx: slope, winding })
+            edges.push({ y_top, y_bot, sy, ey, x: x_at_top, dx: slope, winding })
           }
         }
       }
@@ -188,7 +190,7 @@ fn fill_polylines_aa(
       // Collect active edges at this sub-row.
       let active : Array[(Double, Int)] = []
       for e in edges {
-        if e.y_top.to_double() <= sample_y && sample_y < e.y_bot.to_double() {
+        if e.sy <= sample_y && sample_y < e.ey {
           let x_at = e.x + e.dx * (sample_y - e.y_top.to_double())
           active.push((x_at, e.winding))
         }
@@ -690,7 +692,7 @@ pub fn rasterize_clip(
         let sample_y = y.to_double() + (sy.to_double() + 0.5) / 4.0
         let active : Array[(Double, Int)] = []
         for e in edges {
-          if e.y_top.to_double() <= sample_y && sample_y < e.y_bot.to_double() {
+          if e.sy <= sample_y && sample_y < e.ey {
             let x_at = e.x + e.dx * (sample_y - e.y_top.to_double())
             active.push((x_at, e.winding))
           }

@@ -606,3 +606,55 @@ test "half-integer vertical edge fills correct rows" {
   inspect(pixels[(3 * 8 + 3) * 4 + 3] > b'\x00', content="true")
   inspect(pixels[(4 * 8 + 3) * 4 + 3], content="b'\\x00'")
 }
+
+///|
+test "fill_polylines_aa skips sub-rows outside true edge range" {
+  // Rectangle 0.4 pixels tall: (2, 3.3) -> (6, 3.7). Its vertical edges
+  // span sy=3.3, ey=3.7. Under the OLD integer-bound sub-row check,
+  // sub-rows 3.125 and 3.875 would be marked active (they fall in
+  // [y_top=3, y_bot=4) but OUTSIDE the true edge range [3.3, 3.7)).
+  // That produces over-coverage.
+  //
+  // Under the fix (e.sy <= sample_y < e.ey), only sub-rows 3.375 and
+  // 3.625 are active, so coverage is ~50% instead of ~100%.
+  let polylines : Array[Array[(Double, Double)]] = [
+    [(2.0, 3.3), (6.0, 3.3), (6.0, 3.7), (2.0, 3.7), (2.0, 3.3)],
+  ]
+  let pixels = FixedArray::make(8 * 8 * 4, b'\x00')
+  fill_polylines(
+    pixels,
+    8,
+    8,
+    polylines,
+    FillStyle::Solid(Color::rgb(255, 255, 255)),
+    Matrix2D::identity(),
+    None,
+    1.0,
+    true,
+  )
+  let center_alpha = pixels[(3 * 8 + 4) * 4 + 3].to_int()
+  // Under OLD implementation: center_alpha ~= 255 (fully covered by
+  // phantom sub-rows). Under fix: ~128 (2 of 4 sub-rows active).
+  // Assert partial (between 0 and 200) — fails under OLD.
+  inspect(center_alpha > 0, content="true")
+  inspect(center_alpha < 200, content="true")
+}
+
+///|
+test "rasterize_clip AA skips sub-rows outside true edge range" {
+  let mask = ClipMask::new(8, 8)
+  for i in 0..<mask.data.length() {
+    mask.data[i] = b'\x00'
+  }
+  let polylines : Array[Array[(Double, Double)]] = [
+    [(2.0, 3.3), (6.0, 3.3), (6.0, 3.7), (2.0, 3.7), (2.0, 3.3)],
+  ]
+  rasterize_clip(mask, polylines, true)
+  let center = mask.data[3 * 8 + 4].to_int()
+  inspect(center > 0, content="true")
+  inspect(center < 200, content="true")
+  // Row 4 must be empty — the rectangle is entirely above y=3.7.
+  for x in 0..<8 {
+    inspect(mask.data[4 * 8 + x], content="b'\\x00'")
+  }
+}

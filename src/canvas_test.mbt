@@ -79,3 +79,42 @@ test "begin_path + line_to + fill renders a triangle" {
   // (7,7) not filled
   inspect(canvas.pixels[(7 * 8 + 7) * 4 + 3], content="b'\\x00'")
 }
+
+///|
+test "fill_rect with linear gradient via set_fill_style_of" {
+  let canvas = @canvas.Canvas::new(8, 4, antialias=false)
+  let ctx = canvas.context()
+  let gradient = @canvas.LinearGradient::new(0.0, 0.0, 8.0, 0.0, stops=[
+    @canvas.ColorStop::new(0.0, @canvas.Color::rgb(255, 0, 0)),
+    @canvas.ColorStop::new(1.0, @canvas.Color::rgb(0, 0, 255)),
+  ])
+  ctx.set_fill_style_of(@canvas.FillStyle::linear(gradient))
+  ctx.fill_rect(0.0, 0.0, 8.0, 4.0)
+  // Left column dominated by red, right column dominated by blue.
+  inspect(canvas.pixels[0] > b'\x80', content="true")
+  inspect(canvas.pixels[2] < b'\x80', content="true")
+  let right = (0 * 8 + 7) * 4
+  inspect(canvas.pixels[right] < b'\x80', content="true")
+  inspect(canvas.pixels[right + 2] > b'\x80', content="true")
+}
+
+///|
+test "existing set_fill_style with Color still works" {
+  let canvas = @canvas.Canvas::new(4, 4, antialias=false)
+  let ctx = canvas.context()
+  ctx.set_fill_style(@canvas.Color::rgb(10, 20, 30))
+  ctx.fill_rect(0.0, 0.0, 4.0, 4.0)
+  inspect(
+    canvas.pixels[0],
+    content=(
+      #|b'\x0A'
+    ),
+  )
+  inspect(canvas.pixels[1], content="b'\\x14'")
+  inspect(
+    canvas.pixels[2],
+    content=(
+      #|b'\x1E'
+    ),
+  )
+}

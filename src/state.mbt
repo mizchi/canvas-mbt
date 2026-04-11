@@ -77,6 +77,8 @@ pub struct DrawState {
   mut text_align : TextAlign
   mut text_baseline : TextBaseline
   mut clip : ClipMask?
+  line_dash : Array[Double]
+  mut line_dash_offset : Double
 }
 
 ///|
@@ -92,6 +94,8 @@ pub fn DrawState::default() -> DrawState {
     text_align: TextAlign::Start,
     text_baseline: TextBaseline::Alphabetic,
     clip: None,
+    line_dash: [],
+    line_dash_offset: 0.0,
   }
 }
 
@@ -113,5 +117,13 @@ pub fn DrawState::snapshot(self : DrawState) -> DrawState {
       None => None
       Some(m) => Some(m.clone())
     },
+    line_dash: {
+      let copy : Array[Double] = []
+      for v in self.line_dash {
+        copy.push(v)
+      }
+      copy
+    },
+    line_dash_offset: self.line_dash_offset,
   }
 }

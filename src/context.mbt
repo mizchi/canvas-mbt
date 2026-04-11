@@ -376,3 +376,11 @@ pub fn Context::clip(self : Context) -> Unit {
     }
   }
 }
+
+///|
+/// Set the dash phase offset. Subsequent strokes begin their dash pattern
+/// `offset` pixels into the cycle. Defaults to 0.0. Matches HTML Canvas
+/// `lineDashOffset`.
+pub fn Context::set_line_dash_offset(self : Context, offset : Double) -> Unit {
+  self.state.line_dash_offset = offset
+}

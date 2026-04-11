@@ -1,0 +1,25 @@
+///|
+test "ColorStop construction" {
+  let s : ColorStop = { offset: 0.5, color: Color::rgb(10, 20, 30) }
+  inspect(
+    s,
+    content="ColorStop { offset: 0.5, color: Color { r: 10, g: 20, b: 30, a: 1 } }",
+  )
+}
+
+///|
+test "LinearGradient exposes fields" {
+  let g = LinearGradient::new(0.0, 0.0, 10.0, 0.0, stops=[
+    { offset: 0.0, color: Color::rgb(255, 0, 0) },
+    { offset: 1.0, color: Color::rgb(0, 0, 255) },
+  ])
+  inspect(g.x0, content="0")
+  inspect(g.x1, content="10")
+  inspect(g.stops.length(), content="2")
+}
+
+///|
+test "FillStyle variants Show" {
+  let solid : FillStyle = FillStyle::Solid(Color::black())
+  inspect(solid, content="Solid(Color { r: 0, g: 0, b: 0, a: 1 })")
+}

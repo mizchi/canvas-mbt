@@ -52,6 +52,13 @@ pub fn Color::transparent() -> Self
 pub fn Color::white() -> Self
 pub impl Show for Color
 
+pub struct ColorStop {
+  offset : Double
+  color : Color
+} derive(Eq)
+pub fn ColorStop::new(Double, Color) -> Self
+pub impl Show for ColorStop
+
 pub struct Context {
   canvas : Canvas
   mut state : DrawState
@@ -107,6 +114,26 @@ pub struct DrawState {
 pub fn DrawState::default() -> Self
 pub fn DrawState::snapshot(Self) -> Self
 
+pub enum FillStyle {
+  Solid(Color)
+  Linear(LinearGradient)
+  Radial(RadialGradient)
+} derive(Eq)
+pub fn FillStyle::linear(LinearGradient) -> Self
+pub fn FillStyle::radial(RadialGradient) -> Self
+pub fn FillStyle::solid(Color) -> Self
+pub impl Show for FillStyle
+
+pub struct LinearGradient {
+  x0 : Double
+  y0 : Double
+  x1 : Double
+  y1 : Double
+  stops : Array[ColorStop]
+} derive(Eq)
+pub fn LinearGradient::new(Double, Double, Double, Double, stops~ : Array[ColorStop]) -> Self
+pub impl Show for LinearGradient
+
 pub struct Matrix2D {
   a : Double
   b : Double
@@ -145,6 +172,18 @@ pub enum PathCmd {
   Close
 } derive(Eq)
 pub impl Show for PathCmd
+
+pub struct RadialGradient {
+  x0 : Double
+  y0 : Double
+  r0 : Double
+  x1 : Double
+  y1 : Double
+  r1 : Double
+  stops : Array[ColorStop]
+} derive(Eq)
+pub fn RadialGradient::new(Double, Double, Double, Double, Double, Double, stops~ : Array[ColorStop]) -> Self
+pub impl Show for RadialGradient
 
 pub enum TextAlign {
   Start

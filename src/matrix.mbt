@@ -82,3 +82,23 @@ pub fn Matrix2D::transform_point(
 ) -> (Double, Double) {
   (self.a * x + self.c * y + self.e, self.b * x + self.d * y + self.f)
 }
+
+///|
+/// Returns the affine inverse of this matrix, or `None` if the matrix is
+/// singular (determinant is zero).
+pub fn Matrix2D::invert(self : Matrix2D) -> Matrix2D? {
+  let det = self.a * self.d - self.b * self.c
+  if det == 0.0 {
+    None
+  } else {
+    let inv_det = 1.0 / det
+    Some({
+      a: self.d * inv_det,
+      b: -self.b * inv_det,
+      c: -self.c * inv_det,
+      d: self.a * inv_det,
+      e: (self.c * self.f - self.d * self.e) * inv_det,
+      f: (self.b * self.e - self.a * self.f) * inv_det,
+    })
+  }
+}

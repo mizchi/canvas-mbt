@@ -116,6 +116,7 @@ pub struct Matrix2D {
   f : Double
 } derive(Eq)
 pub fn Matrix2D::identity() -> Self
+pub fn Matrix2D::invert(Self) -> Self?
 pub fn Matrix2D::multiply(Self, Self) -> Self
 pub fn Matrix2D::of(Double, Double, Double, Double, Double, Double) -> Self
 pub fn Matrix2D::rotate(Self, Double) -> Self

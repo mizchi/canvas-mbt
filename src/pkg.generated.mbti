@@ -88,6 +88,7 @@ pub fn Context::arc(Self, Double, Double, Double, Double, Double, counterclockwi
 pub fn Context::begin_path(Self) -> Unit
 pub fn Context::bezier_curve_to(Self, Double, Double, Double, Double, Double, Double) -> Unit
 pub fn Context::clear_rect(Self, Double, Double, Double, Double) -> Unit
+pub fn Context::clip(Self) -> Unit
 pub fn Context::close_path(Self) -> Unit
 pub fn Context::draw_image(Self, @image.ImageData, Double, Double, scale? : (Double, Double)?, src_rect? : (Double, Double, Double, Double)?, smoothing? : Bool) -> Unit
 pub fn Context::fill(Self) -> Unit
@@ -131,7 +132,7 @@ pub struct DrawState {
   mut font_size : Double
   mut text_align : TextAlign
   mut text_baseline : TextBaseline
-  clip : ClipMask?
+  mut clip : ClipMask?
 }
 pub fn DrawState::default() -> Self
 pub fn DrawState::snapshot(Self) -> Self

@@ -76,7 +76,7 @@ pub struct DrawState {
   mut font_size : Double
   mut text_align : TextAlign
   mut text_baseline : TextBaseline
-  clip : ClipMask?
+  mut clip : ClipMask?
 }
 
 ///|

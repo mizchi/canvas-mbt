@@ -340,3 +340,39 @@ pub fn Context::draw_image(
     smoothing,
   )
 }
+
+///|
+/// Intersects the current path with the active clip region. Subsequent
+/// fills and strokes are masked to the intersection. Matches HTML Canvas
+/// `ctx.clip()` semantics (non-zero winding, intersection-only).
+///
+/// On first use, allocates a zeroed ClipMask sized to the canvas framebuffer
+/// and rasterizes the current path into it. On subsequent calls, rasterizes
+/// the path into a temporary mask and multiplies it into the existing mask.
+/// Uses the canvas's `antialias` setting for the clip rasterization.
+pub fn Context::clip(self : Context) -> Unit {
+  let polylines = flatten(
+    self.current_path.commands,
+    self.state.transform,
+    0.25,
+  )
+  let aa = self.canvas.antialias
+  match self.state.clip {
+    None => {
+      let mask = ClipMask::new(self.canvas.width, self.canvas.height)
+      for i in 0..<mask.data.length() {
+        mask.data[i] = b'\x00'
+      }
+      rasterize_clip(mask, polylines, aa)
+      self.state.clip = Some(mask)
+    }
+    Some(existing) => {
+      let tmp = ClipMask::new(self.canvas.width, self.canvas.height)
+      for i in 0..<tmp.data.length() {
+        tmp.data[i] = b'\x00'
+      }
+      rasterize_clip(tmp, polylines, aa)
+      intersect_clip(existing, tmp)
+    }
+  }
+}

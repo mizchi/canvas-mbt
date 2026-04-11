@@ -47,6 +47,27 @@ pub impl Show for LinearGradient with output(self, logger) {
 }
 
 ///|
+/// Copies `stops` and sorts the copy ascending by `offset` via insertion
+/// sort. Stops arrays are small (typically 2-5 entries) so O(n²) is fine.
+fn sorted_stops(stops : Array[ColorStop]) -> Array[ColorStop] {
+  let out : Array[ColorStop] = []
+  for s in stops {
+    out.push(s)
+  }
+  let n = out.length()
+  for i in 1..<n {
+    let cur = out[i]
+    let mut j = i
+    while j > 0 && out[j - 1].offset > cur.offset {
+      out[j] = out[j - 1]
+      j = j - 1
+    }
+    out[j] = cur
+  }
+  out
+}
+
+///|
 pub fn LinearGradient::new(
   x0 : Double,
   y0 : Double,
@@ -54,8 +75,7 @@ pub fn LinearGradient::new(
   y1 : Double,
   stops~ : Array[ColorStop],
 ) -> LinearGradient {
-  // G-Task 3 will replace this with a sorted copy.
-  { x0, y0, x1, y1, stops }
+  { x0, y0, x1, y1, stops: sorted_stops(stops) }
 }
 
 ///|
@@ -100,8 +120,7 @@ pub fn RadialGradient::new(
   r1 : Double,
   stops~ : Array[ColorStop],
 ) -> RadialGradient {
-  // G-Task 3 will replace this with a sorted copy.
-  { x0, y0, r0, x1, y1, r1, stops }
+  { x0, y0, r0, x1, y1, r1, stops: sorted_stops(stops) }
 }
 
 ///|

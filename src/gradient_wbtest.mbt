@@ -23,3 +23,15 @@ test "FillStyle variants Show" {
   let solid : FillStyle = FillStyle::Solid(Color::black())
   inspect(solid, content="Solid(Color { r: 0, g: 0, b: 0, a: 1 })")
 }
+
+///|
+test "LinearGradient::new sorts stops by offset" {
+  let g = LinearGradient::new(0.0, 0.0, 10.0, 0.0, stops=[
+    { offset: 1.0, color: Color::rgb(0, 0, 255) },
+    { offset: 0.0, color: Color::rgb(255, 0, 0) },
+    { offset: 0.5, color: Color::rgb(0, 255, 0) },
+  ])
+  inspect(g.stops[0].offset, content="0")
+  inspect(g.stops[1].offset, content="0.5")
+  inspect(g.stops[2].offset, content="1")
+}

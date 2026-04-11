@@ -35,3 +35,60 @@ test "LinearGradient::new sorts stops by offset" {
   inspect(g.stops[1].offset, content="0.5")
   inspect(g.stops[2].offset, content="1")
 }
+
+///|
+test "interp_stops exact endpoints" {
+  let stops = [
+    { offset: 0.0, color: Color::rgb(255, 0, 0) },
+    { offset: 1.0, color: Color::rgb(0, 0, 255) },
+  ]
+  inspect(
+    interp_stops(stops, 0.0),
+    content="Color { r: 255, g: 0, b: 0, a: 1 }",
+  )
+  inspect(
+    interp_stops(stops, 1.0),
+    content="Color { r: 0, g: 0, b: 255, a: 1 }",
+  )
+}
+
+///|
+test "interp_stops midpoint" {
+  let stops = [
+    { offset: 0.0, color: Color::rgb(255, 0, 0) },
+    { offset: 1.0, color: Color::rgb(0, 0, 255) },
+  ]
+  inspect(
+    interp_stops(stops, 0.5),
+    content="Color { r: 128, g: 0, b: 128, a: 1 }",
+  )
+}
+
+///|
+test "interp_stops clamp out of range" {
+  let stops = [
+    { offset: 0.0, color: Color::rgb(255, 0, 0) },
+    { offset: 1.0, color: Color::rgb(0, 0, 255) },
+  ]
+  inspect(
+    interp_stops(stops, -0.5),
+    content="Color { r: 255, g: 0, b: 0, a: 1 }",
+  )
+  inspect(
+    interp_stops(stops, 1.5),
+    content="Color { r: 0, g: 0, b: 255, a: 1 }",
+  )
+}
+
+///|
+test "interp_stops single-stop fallback" {
+  let stops = [{ offset: 0.5, color: Color::rgb(10, 20, 30) }]
+  inspect(
+    interp_stops(stops, 0.0),
+    content="Color { r: 10, g: 20, b: 30, a: 1 }",
+  )
+  inspect(
+    interp_stops(stops, 1.0),
+    content="Color { r: 10, g: 20, b: 30, a: 1 }",
+  )
+}

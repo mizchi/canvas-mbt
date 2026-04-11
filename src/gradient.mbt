@@ -166,3 +166,44 @@ pub fn FillStyle::linear(g : LinearGradient) -> FillStyle {
 pub fn FillStyle::radial(g : RadialGradient) -> FillStyle {
   FillStyle::Radial(g)
 }
+
+///|
+/// Interpolate a color from a sorted, non-empty `stops` array at position
+/// `t`. Values of `t` outside `[stops[0].offset, stops[last].offset]` clamp
+/// to the first/last color. Interpolation is sRGB component-wise.
+pub fn interp_stops(stops : Array[ColorStop], t : Double) -> Color {
+  if stops.length() == 1 {
+    return stops[0].color
+  }
+  let first = stops[0]
+  let last = stops[stops.length() - 1]
+  if t <= first.offset {
+    return first.color
+  }
+  if t >= last.offset {
+    return last.color
+  }
+  for i in 0..<(stops.length() - 1) {
+    let lo = stops[i]
+    let hi = stops[i + 1]
+    if t >= lo.offset && t <= hi.offset {
+      let span = hi.offset - lo.offset
+      let u = if span == 0.0 { 0.0 } else { (t - lo.offset) / span }
+      return {
+        r: lerp_u8(lo.color.r, hi.color.r, u),
+        g: lerp_u8(lo.color.g, hi.color.g, u),
+        b: lerp_u8(lo.color.b, hi.color.b, u),
+        a: lo.color.a + (hi.color.a - lo.color.a) * u,
+      }
+    }
+  }
+  last.color
+}
+
+///|
+/// sRGB-space lerp between two channel values (0..=255) rounded to nearest.
+fn lerp_u8(a : Int, b : Int, u : Double) -> Int {
+  let af = a.to_double()
+  let bf = b.to_double()
+  (af * (1.0 - u) + bf * u + 0.5).to_int()
+}

@@ -224,3 +224,58 @@ pub fn sample_linear(g : LinearGradient, u : Double, v : Double) -> Color {
   let t = if t_raw < 0.0 { 0.0 } else if t_raw > 1.0 { 1.0 } else { t_raw }
   interp_stops(g.stops, t)
 }
+
+///|
+/// Sample a 2-circle radial gradient at user-space `(u, v)`. Solves the
+/// quadratic for the parameter `t` such that `(u, v)` lies on the circle
+/// `P(t) = (1-t) * C0 + t * C1` with radius `r0 + t * dr`. Picks the larger
+/// valid root (outer circle contribution). Out-of-range `t` clamps to the
+/// endpoint colors. Returns `Color::transparent()` when no valid root exists
+/// (the pixel is outside the gradient's drawable region).
+pub fn sample_radial(g : RadialGradient, u : Double, v : Double) -> Color {
+  let dx = g.x1 - g.x0
+  let dy = g.y1 - g.y0
+  let dr = g.r1 - g.r0
+  let fx = u - g.x0
+  let fy = v - g.y0
+  let a = dx * dx + dy * dy - dr * dr
+  let b = -2.0 * (fx * dx + fy * dy + g.r0 * dr)
+  let c = fx * fx + fy * fy - g.r0 * g.r0
+  // Degenerate: the two circles coincide in position (a == 0) -> linear in t.
+  let abs_a = if a < 0.0 { -a } else { a }
+  if abs_a < 1.0e-12 {
+    let abs_b = if b < 0.0 { -b } else { b }
+    if abs_b < 1.0e-12 {
+      return Color::transparent()
+    }
+    let t = -c / b
+    if t < 0.0 || g.r0 + t * dr < 0.0 {
+      return Color::transparent()
+    }
+    let t_clamped = if t < 0.0 { 0.0 } else if t > 1.0 { 1.0 } else { t }
+    return interp_stops(g.stops, t_clamped)
+  }
+  let discr = b * b - 4.0 * a * c
+  if discr < 0.0 {
+    return Color::transparent()
+  }
+  let sq = discr.sqrt()
+  let t_plus = (-b + sq) / (2.0 * a)
+  let t_minus = (-b - sq) / (2.0 * a)
+  // Prefer the larger root whose circle radius is non-negative.
+  let t_final = if g.r0 + t_plus * dr >= 0.0 {
+    t_plus
+  } else if g.r0 + t_minus * dr >= 0.0 {
+    t_minus
+  } else {
+    return Color::transparent()
+  }
+  let t_clamped = if t_final < 0.0 {
+    0.0
+  } else if t_final > 1.0 {
+    1.0
+  } else {
+    t_final
+  }
+  interp_stops(g.stops, t_clamped)
+}

@@ -21,6 +21,8 @@ pub fn interp_stops(Array[ColorStop], Double) -> Color
 
 pub fn sample_linear(LinearGradient, Double, Double) -> Color
 
+pub fn sample_radial(RadialGradient, Double, Double) -> Color
+
 pub fn stroke_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]], Color, Double, Double, Bool) -> Unit
 
 // Errors

@@ -137,3 +137,34 @@ test "sample_linear degenerate zero-length" {
     content="Color { r: 10, g: 20, b: 30, a: 1 }",
   )
 }
+
+///|
+test "sample_radial center of concentric" {
+  // Concentric circles (dr != 0): center at (4, 4), r from 0 to 4.
+  let g = RadialGradient::new(4.0, 4.0, 0.0, 4.0, 4.0, 4.0, stops=[
+    { offset: 0.0, color: Color::rgb(255, 255, 255) },
+    { offset: 1.0, color: Color::rgb(0, 0, 0) },
+  ])
+  inspect(
+    sample_radial(g, 4.0, 4.0),
+    content="Color { r: 255, g: 255, b: 255, a: 1 }",
+  )
+  // Distance 4 from center -> outer color.
+  inspect(
+    sample_radial(g, 8.0, 4.0),
+    content="Color { r: 0, g: 0, b: 0, a: 1 }",
+  )
+}
+
+///|
+test "sample_radial concentric midpoint" {
+  let g = RadialGradient::new(0.0, 0.0, 0.0, 0.0, 0.0, 10.0, stops=[
+    { offset: 0.0, color: Color::rgb(255, 0, 0) },
+    { offset: 1.0, color: Color::rgb(0, 0, 255) },
+  ])
+  // Distance 5 -> t = 0.5
+  inspect(
+    sample_radial(g, 5.0, 0.0),
+    content="Color { r: 128, g: 0, b: 128, a: 1 }",
+  )
+}

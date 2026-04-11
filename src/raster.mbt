@@ -469,6 +469,38 @@ pub fn clear_polylines(
 }
 
 ///|
+/// Validate a dash pattern. Returns true only when the pattern is non-empty,
+/// contains no negative / NaN / infinite values, and has at least one
+/// positive element (all-zero patterns are rejected to prevent infinite
+/// loops in `dash_polylines`). Matches HTML Canvas "valid dash pattern"
+/// semantics: an invalid pattern falls back to solid stroke at render time.
+#warnings("-unused_value")
+fn is_valid_dash_pattern(pattern : Array[Double]) -> Bool {
+  let n = pattern.length()
+  if n == 0 {
+    return false
+  }
+  let mut any_positive = false
+  for v in pattern {
+    // Portable NaN check: NaN != NaN.
+    if v != v {
+      return false
+    }
+    if v < 0.0 {
+      return false
+    }
+    // Portable infinity check: finite iff v - v == 0.
+    if v - v != 0.0 {
+      return false
+    }
+    if v > 0.0 {
+      any_positive = true
+    }
+  }
+  any_positive
+}
+
+///|
 /// In-place intersection: `dst.data[i] = (dst.data[i] * src.data[i] + 127) / 255`.
 /// Uses integer math with half-to-up rounding to minimize drift across
 /// successive intersections. `dst` and `src` must have matching dimensions;

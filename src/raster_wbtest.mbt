@@ -268,3 +268,29 @@ test "rasterize_clip AA produces partial coverage on diagonal edge" {
   }
   inspect(partial >= 1, content="true")
 }
+
+///|
+test "is_valid_dash_pattern empty is solid" {
+  inspect(is_valid_dash_pattern([]), content="false")
+}
+
+///|
+test "is_valid_dash_pattern positive is valid" {
+  inspect(is_valid_dash_pattern([5.0, 3.0]), content="true")
+}
+
+///|
+test "is_valid_dash_pattern negative is invalid" {
+  inspect(is_valid_dash_pattern([-1.0, 3.0]), content="false")
+}
+
+///|
+test "is_valid_dash_pattern all-zero is invalid" {
+  inspect(is_valid_dash_pattern([0.0, 0.0]), content="false")
+}
+
+///|
+test "is_valid_dash_pattern NaN is invalid" {
+  let nan = 0.0 / 0.0
+  inspect(is_valid_dash_pattern([nan, 3.0]), content="false")
+}

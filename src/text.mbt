@@ -99,7 +99,17 @@ pub fn Context::fill_text(
         // bitmap height (good enough for v0 without per-glyph bearings).
         let dst_x0 = dest_x.floor().to_int()
         let dst_y0 = (dest_y - bitmap.height.to_double()).floor().to_int()
-        blit_glyph(pixels, cw, ch, bitmap, dst_x0, dst_y0, color, global_alpha)
+        blit_glyph(
+          pixels,
+          cw,
+          ch,
+          bitmap,
+          dst_x0,
+          dst_y0,
+          color,
+          global_alpha,
+          self.state.clip,
+        )
       }
     }
     pen_x = pen_x + advance_for(font, codepoint, size)
@@ -110,12 +120,14 @@ pub fn Context::fill_text(
 }
 
 ///|
-/// Tint a grayscale/alpha glyph bitmap with `color` and blend via source-over.
+/// Tints a grayscale/alpha glyph bitmap with `color` and blends via
+/// source-over, optionally masked by a `ClipMask`.
 ///
-/// `@font.rasterize_glyph` returns an RGBA interleaved `Array[Int]` where the
-/// alpha channel is what carries the coverage signal (the RGB channels are
-/// constant white). We scale the 0..=255 alpha to the 0..=256 range that
-/// `blend_over` expects.
+/// `@font.rasterize_glyph` returns an RGBA interleaved buffer where the alpha
+/// channel carries the coverage signal (the RGB channels are constant white).
+/// We scale the 0..=255 alpha to the 0..=256 range that `blend_over` expects,
+/// and when a `clip` mask is present we combine its per-pixel coverage with
+/// the glyph coverage so text respects the active clip region.
 fn blit_glyph(
   pixels : FixedArray[Byte],
   canvas_w : Int,
@@ -125,6 +137,7 @@ fn blit_glyph(
   dst_y : Int,
   color : Color,
   global_alpha : Double,
+  clip : ClipMask?,
 ) -> Unit {
   let gw = glyph.width
   let gh = glyph.height
@@ -137,16 +150,25 @@ fn blit_glyph(
           let src_offset = (gy * gw + gx) * 4
           let a_int = glyph.pixels[src_offset + 3]
           if a_int > 0 {
-            // Scale 0..=255 → 0..=256 so fully-opaque alpha maps to full
-            // coverage in blend_over.
             let coverage = a_int * 256 / 255
-            blend_over(
-              pixels,
-              (py * canvas_w + px) * 4,
-              color,
-              coverage,
-              global_alpha,
-            )
+            let clip_cov = match clip {
+              None => 255
+              Some(mask) => mask.data[py * canvas_w + px].to_int()
+            }
+            if clip_cov != 0 {
+              let effective = if clip_cov == 255 {
+                coverage
+              } else {
+                (coverage * clip_cov + 127) / 255
+              }
+              blend_over(
+                pixels,
+                (py * canvas_w + px) * 4,
+                color,
+                effective,
+                global_alpha,
+              )
+            }
           }
         }
       }

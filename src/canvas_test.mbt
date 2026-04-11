@@ -225,3 +225,83 @@ test "set_line_dash with empty resets to solid" {
   ctx.set_line_dash([])
   inspect(ctx.state.line_dash.length(), content="0")
 }
+
+///|
+test "dashed stroke has fewer opaque pixels than solid" {
+  // Solid line reference.
+  let solid = @canvas.Canvas::new(16, 4, antialias=false)
+  let ctx_s = solid.context()
+  ctx_s.set_stroke_style(@canvas.Color::rgb(255, 0, 0))
+  ctx_s.set_line_width(1.0)
+  ctx_s.begin_path()
+  ctx_s.move_to(0.0, 2.0)
+  ctx_s.line_to(16.0, 2.0)
+  ctx_s.stroke()
+  let mut solid_pixels = 0
+  for i in 0..<(16 * 4) {
+    if solid.pixels[i * 4 + 3] > b'\x00' {
+      solid_pixels = solid_pixels + 1
+    }
+  }
+  // Dashed line at the same geometry.
+  let dashed = @canvas.Canvas::new(16, 4, antialias=false)
+  let ctx_d = dashed.context()
+  ctx_d.set_stroke_style(@canvas.Color::rgb(255, 0, 0))
+  ctx_d.set_line_width(1.0)
+  ctx_d.set_line_dash([2.0, 2.0])
+  ctx_d.begin_path()
+  ctx_d.move_to(0.0, 2.0)
+  ctx_d.line_to(16.0, 2.0)
+  ctx_d.stroke()
+  let mut dashed_pixels = 0
+  for i in 0..<(16 * 4) {
+    if dashed.pixels[i * 4 + 3] > b'\x00' {
+      dashed_pixels = dashed_pixels + 1
+    }
+  }
+  inspect(dashed_pixels < solid_pixels, content="true")
+  inspect(dashed_pixels > 0, content="true")
+}
+
+///|
+test "set_line_dash empty restores solid" {
+  // Reference: pure solid stroke.
+  let a = @canvas.Canvas::new(16, 4, antialias=false)
+  let ctx_a = a.context()
+  ctx_a.set_stroke_style(@canvas.Color::rgb(255, 0, 0))
+  ctx_a.set_line_width(1.0)
+  ctx_a.begin_path()
+  ctx_a.move_to(0.0, 2.0)
+  ctx_a.line_to(16.0, 2.0)
+  ctx_a.stroke()
+  // Dashed then reset then stroke — should match reference.
+  let b = @canvas.Canvas::new(16, 4, antialias=false)
+  let ctx_b = b.context()
+  ctx_b.set_stroke_style(@canvas.Color::rgb(255, 0, 0))
+  ctx_b.set_line_width(1.0)
+  ctx_b.set_line_dash([2.0, 2.0])
+  ctx_b.set_line_dash([])
+  ctx_b.begin_path()
+  ctx_b.move_to(0.0, 2.0)
+  ctx_b.line_to(16.0, 2.0)
+  ctx_b.stroke()
+  let mut equal = true
+  for i in 0..<(16 * 4 * 4) {
+    if a.pixels[i] != b.pixels[i] {
+      equal = false
+    }
+  }
+  inspect(equal, content="true")
+}
+
+///|
+test "save + restore rolls back line_dash" {
+  let canvas = @canvas.Canvas::new(16, 4, antialias=false)
+  let ctx = canvas.context()
+  ctx.set_stroke_style(@canvas.Color::rgb(255, 0, 0))
+  ctx.set_line_width(1.0)
+  ctx.save()
+  ctx.set_line_dash([2.0, 2.0])
+  ctx.restore()
+  inspect(ctx.state.line_dash.length(), content="0")
+}

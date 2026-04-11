@@ -190,3 +190,87 @@ fn scene_linear_rotated() -> @canvas.Canvas {
 test "VRT linear_rotated" {
   assert_matches_golden(scene_linear_rotated(), "linear_rotated")
 }
+
+///|
+fn scene_rounded_rect_clip() -> @canvas.Canvas {
+  let canvas = @canvas.Canvas::new(32, 32, antialias=true)
+  let ctx = canvas.context()
+  // Build a rounded-rect clip: 4 corners are quarter-arcs with radius 6.
+  // Rect covers (2, 2) to (30, 30), so 28x28 inner.
+  let r = 6.0
+  let x0 = 2.0
+  let y0 = 2.0
+  let x1 = 30.0
+  let y1 = 30.0
+  let half_pi = 1.5707963267948966
+  let pi = 3.141592653589793
+  ctx.begin_path()
+  ctx.move_to(x0 + r, y0)
+  ctx.line_to(x1 - r, y0)
+  ctx.arc(x1 - r, y0 + r, r, -half_pi, 0.0)
+  ctx.line_to(x1, y1 - r)
+  ctx.arc(x1 - r, y1 - r, r, 0.0, half_pi)
+  ctx.line_to(x0 + r, y1)
+  ctx.arc(x0 + r, y1 - r, r, half_pi, pi)
+  ctx.line_to(x0, y0 + r)
+  ctx.arc(x0 + r, y0 + r, r, pi, pi + half_pi)
+  ctx.close_path()
+  ctx.clip()
+  // Fill the whole canvas red; only the rounded-rect interior should show.
+  ctx.set_fill_style(@canvas.Color::rgb(255, 0, 0))
+  ctx.fill_rect(0.0, 0.0, 32.0, 32.0)
+  canvas
+}
+
+///|
+test "VRT rounded_rect_clip" {
+  assert_matches_golden(scene_rounded_rect_clip(), "rounded_rect_clip")
+}
+
+///|
+fn scene_nested_clip() -> @canvas.Canvas {
+  let canvas = @canvas.Canvas::new(16, 16, antialias=false)
+  let ctx = canvas.context()
+  // First clip: left 10 columns.
+  ctx.begin_path()
+  ctx.rect(0.0, 0.0, 10.0, 16.0)
+  ctx.clip()
+  // Second clip: top 8 rows. Intersection = top-left 10x8 region.
+  ctx.begin_path()
+  ctx.rect(0.0, 0.0, 16.0, 8.0)
+  ctx.clip()
+  ctx.set_fill_style(@canvas.Color::rgb(0, 0, 255))
+  ctx.fill_rect(0.0, 0.0, 16.0, 16.0)
+  canvas
+}
+
+///|
+test "VRT nested_clip" {
+  assert_matches_golden(scene_nested_clip(), "nested_clip")
+}
+
+///|
+fn scene_clip_save_restore() -> @canvas.Canvas {
+  let canvas = @canvas.Canvas::new(16, 16, antialias=false)
+  let ctx = canvas.context()
+  // Base: fill everything green.
+  ctx.set_fill_style(@canvas.Color::rgb(0, 128, 0))
+  ctx.fill_rect(0.0, 0.0, 16.0, 16.0)
+  // Save, clip, draw red inside clip, restore.
+  ctx.save()
+  ctx.begin_path()
+  ctx.rect(4.0, 4.0, 8.0, 8.0)
+  ctx.clip()
+  ctx.set_fill_style(@canvas.Color::rgb(255, 0, 0))
+  ctx.fill_rect(0.0, 0.0, 16.0, 16.0)
+  ctx.restore()
+  // After restore, clip is gone. Fill a cyan strip across the top.
+  ctx.set_fill_style(@canvas.Color::rgb(0, 255, 255))
+  ctx.fill_rect(0.0, 0.0, 16.0, 2.0)
+  canvas
+}
+
+///|
+test "VRT clip_save_restore" {
+  assert_matches_golden(scene_clip_save_restore(), "clip_save_restore")
+}

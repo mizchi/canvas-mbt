@@ -368,3 +368,50 @@ test "dash_polylines per-sub-polyline phase reset" {
   inspect(result[1][0], content="(0, 10)")
   inspect(result[1][1], content="(2, 10)")
 }
+
+///|
+test "square cap extends stroke past endpoint" {
+  // Thick horizontal line from (4, 4) to (12, 4), width 4.
+  // With butt cap, pixel (2, 4) is NOT filled.
+  // With square cap, pixel (2, 4) IS filled because the cap extends
+  // half_w (=2) past the endpoint along the -x tangent.
+  let polylines : Array[Array[(Double, Double)]] = [[(4.0, 4.0), (12.0, 4.0)]]
+  let pixels_butt = FixedArray::make(16 * 8 * 4, b'\x00')
+  stroke_polylines(
+    pixels_butt,
+    16,
+    8,
+    polylines,
+    FillStyle::Solid(Color::rgb(255, 255, 255)),
+    4.0,
+    LineCap::Butt,
+    LineJoin::Miter,
+    Matrix2D::identity(),
+    None,
+    1.0,
+    false,
+  )
+  let pixels_square = FixedArray::make(16 * 8 * 4, b'\x00')
+  stroke_polylines(
+    pixels_square,
+    16,
+    8,
+    polylines,
+    FillStyle::Solid(Color::rgb(255, 255, 255)),
+    4.0,
+    LineCap::Square,
+    LineJoin::Miter,
+    Matrix2D::identity(),
+    None,
+    1.0,
+    false,
+  )
+  // Pixel (2, 4) alpha byte.
+  let idx_left = (4 * 16 + 2) * 4 + 3
+  inspect(pixels_butt[idx_left], content="b'\\x00'")
+  inspect(pixels_square[idx_left] > b'\x00', content="true")
+  // Pixel (13, 4) alpha byte.
+  let idx_right = (4 * 16 + 13) * 4 + 3
+  inspect(pixels_butt[idx_right], content="b'\\x00'")
+  inspect(pixels_square[idx_right] > b'\x00', content="true")
+}

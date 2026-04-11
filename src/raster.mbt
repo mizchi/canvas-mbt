@@ -320,7 +320,6 @@ pub fn stroke_polylines(
   global_alpha : Double,
   aa : Bool,
 ) -> Unit {
-  let _ = line_cap
   let _ = line_join
   let half_w = line_width * 0.5
   let miter_limit = 10.0
@@ -373,8 +372,24 @@ pub fn stroke_polylines(
           (avg_nx * factor, avg_ny * factor)
         }
       }
-      left.push((x + off_x, y + off_y))
-      right.push((x - off_x, y - off_y))
+      let (shift_x, shift_y) = if (is_start || is_end) &&
+        line_cap == LineCap::Square {
+        let (tx_raw, ty_raw) = if is_start {
+          (-out_dx, -out_dy)
+        } else {
+          (in_dx, in_dy)
+        }
+        let tlen = (tx_raw * tx_raw + ty_raw * ty_raw).sqrt()
+        if tlen == 0.0 {
+          (0.0, 0.0)
+        } else {
+          (tx_raw * half_w / tlen, ty_raw * half_w / tlen)
+        }
+      } else {
+        (0.0, 0.0)
+      }
+      left.push((x + off_x + shift_x, y + off_y + shift_y))
+      right.push((x - off_x + shift_x, y - off_y + shift_y))
     }
     // Explicit polygon close sequence.
     let polygon : Array[(Double, Double)] = []

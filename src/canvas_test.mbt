@@ -192,3 +192,36 @@ test "clear_rect bypasses clip" {
   // Clip center (1, 1) — should also be 0.
   inspect(canvas.pixels[(1 * 4 + 1) * 4], content="b'\\x00'")
 }
+
+///|
+test "set_line_dash stores pattern" {
+  let canvas = @canvas.Canvas::new(4, 4)
+  let ctx = canvas.context()
+  ctx.set_line_dash([5.0, 3.0])
+  inspect(ctx.state.line_dash.length(), content="2")
+  inspect(ctx.state.line_dash[0], content="5")
+  inspect(ctx.state.line_dash[1], content="3")
+}
+
+///|
+test "set_line_dash doubles odd-length patterns" {
+  let canvas = @canvas.Canvas::new(4, 4)
+  let ctx = canvas.context()
+  ctx.set_line_dash([5.0, 10.0, 15.0])
+  inspect(ctx.state.line_dash.length(), content="6")
+  inspect(ctx.state.line_dash[0], content="5")
+  inspect(ctx.state.line_dash[1], content="10")
+  inspect(ctx.state.line_dash[2], content="15")
+  inspect(ctx.state.line_dash[3], content="5")
+  inspect(ctx.state.line_dash[4], content="10")
+  inspect(ctx.state.line_dash[5], content="15")
+}
+
+///|
+test "set_line_dash with empty resets to solid" {
+  let canvas = @canvas.Canvas::new(4, 4)
+  let ctx = canvas.context()
+  ctx.set_line_dash([5.0, 3.0])
+  ctx.set_line_dash([])
+  inspect(ctx.state.line_dash.length(), content="0")
+}

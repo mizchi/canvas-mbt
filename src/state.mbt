@@ -77,7 +77,7 @@ pub struct DrawState {
   mut text_align : TextAlign
   mut text_baseline : TextBaseline
   mut clip : ClipMask?
-  line_dash : Array[Double]
+  mut line_dash : Array[Double]
   mut line_dash_offset : Double
 }
 

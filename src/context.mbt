@@ -384,3 +384,23 @@ pub fn Context::clip(self : Context) -> Unit {
 pub fn Context::set_line_dash_offset(self : Context, offset : Double) -> Unit {
   self.state.line_dash_offset = offset
 }
+
+///|
+/// Set the dash pattern for subsequent strokes. An empty array produces a
+/// solid line. If the array length is odd, it is internally doubled (e.g.
+/// `[5, 10, 15]` becomes `[5, 10, 15, 5, 10, 15]`). Negative, NaN, or
+/// infinite values are stored as-is and cause the pattern to be silently
+/// treated as solid at stroke time. Matches HTML Canvas `setLineDash`.
+pub fn Context::set_line_dash(self : Context, segments : Array[Double]) -> Unit {
+  let n = segments.length()
+  if n == 0 {
+    self.state.line_dash = []
+    return
+  }
+  let len = if n % 2 == 0 { n } else { n * 2 }
+  let copy : Array[Double] = []
+  for i in 0..<len {
+    copy.push(segments[i % n])
+  }
+  self.state.line_dash = copy
+}

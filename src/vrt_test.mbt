@@ -131,3 +131,62 @@ fn scene_arc_circle() -> @canvas.Canvas {
 test "VRT arc_circle" {
   assert_matches_golden(scene_arc_circle(), "arc_circle")
 }
+
+///|
+fn scene_linear_horizontal() -> @canvas.Canvas {
+  let canvas = @canvas.Canvas::new(16, 16, antialias=false)
+  let ctx = canvas.context()
+  let gradient = @canvas.LinearGradient::new(0.0, 0.0, 16.0, 0.0, stops=[
+    @canvas.ColorStop::new(0.0, @canvas.Color::rgb(255, 0, 0)),
+    @canvas.ColorStop::new(0.33, @canvas.Color::rgb(255, 255, 0)),
+    @canvas.ColorStop::new(0.66, @canvas.Color::rgb(0, 255, 255)),
+    @canvas.ColorStop::new(1.0, @canvas.Color::rgb(0, 0, 255)),
+  ])
+  ctx.set_fill_style_of(@canvas.FillStyle::linear(gradient))
+  ctx.fill_rect(0.0, 0.0, 16.0, 16.0)
+  canvas
+}
+
+///|
+test "VRT linear_horizontal" {
+  assert_matches_golden(scene_linear_horizontal(), "linear_horizontal")
+}
+
+///|
+fn scene_radial_center() -> @canvas.Canvas {
+  let canvas = @canvas.Canvas::new(16, 16, antialias=false)
+  let ctx = canvas.context()
+  let gradient = @canvas.RadialGradient::new(8.0, 8.0, 0.0, 8.0, 8.0, 8.0, stops=[
+    @canvas.ColorStop::new(0.0, @canvas.Color::rgb(255, 255, 255)),
+    @canvas.ColorStop::new(1.0, @canvas.Color::rgb(0, 0, 0)),
+  ])
+  ctx.set_fill_style_of(@canvas.FillStyle::radial(gradient))
+  ctx.fill_rect(0.0, 0.0, 16.0, 16.0)
+  canvas
+}
+
+///|
+test "VRT radial_center" {
+  assert_matches_golden(scene_radial_center(), "radial_center")
+}
+
+///|
+fn scene_linear_rotated() -> @canvas.Canvas {
+  let canvas = @canvas.Canvas::new(16, 16, antialias=false)
+  let ctx = canvas.context()
+  ctx.translate(8.0, 8.0)
+  ctx.rotate(0.7853981633974483) // pi/4
+  ctx.translate(-8.0, -8.0)
+  let gradient = @canvas.LinearGradient::new(0.0, 0.0, 16.0, 0.0, stops=[
+    @canvas.ColorStop::new(0.0, @canvas.Color::rgb(255, 0, 0)),
+    @canvas.ColorStop::new(1.0, @canvas.Color::rgb(0, 255, 0)),
+  ])
+  ctx.set_fill_style_of(@canvas.FillStyle::linear(gradient))
+  ctx.fill_rect(0.0, 0.0, 16.0, 16.0)
+  canvas
+}
+
+///|
+test "VRT linear_rotated" {
+  assert_matches_golden(scene_linear_rotated(), "linear_rotated")
+}

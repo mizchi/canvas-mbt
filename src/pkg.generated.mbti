@@ -11,6 +11,8 @@ pub fn blend_over(FixedArray[Byte], Int, Color, Int, Double) -> Unit
 
 pub fn clear_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]]) -> Unit
 
+pub fn dash_polylines(Array[Array[(Double, Double)]], Array[Double], Double) -> Array[Array[(Double, Double)]]
+
 pub fn draw_image_raw(FixedArray[Byte], Int, Int, @image.ImageData, Double, Double, Double, Double, Double, Double, Double, Double, Matrix2D, Double, Bool) -> Unit
 
 pub fn fill_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]], FillStyle, Matrix2D, ClipMask?, Double, Bool) -> Unit

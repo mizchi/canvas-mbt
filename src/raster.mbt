@@ -662,3 +662,107 @@ pub fn rasterize_clip(
     }
   }
 }
+
+///|
+/// Split each sub-polyline into dashed sub-polylines. Returns only the
+/// "on" segments; "off" gaps are dropped from the output. Each input
+/// sub-polyline restarts the dash phase from `offset` (matching HTML
+/// Canvas `moveTo` semantics — dash is not continuous across sub-paths).
+/// Caller must have validated `pattern` via `is_valid_dash_pattern`.
+pub fn dash_polylines(
+  polylines : Array[Array[(Double, Double)]],
+  pattern : Array[Double],
+  offset : Double,
+) -> Array[Array[(Double, Double)]] {
+  let result : Array[Array[(Double, Double)]] = []
+  let cycle = {
+    let mut s = 0.0
+    for v in pattern {
+      s = s + v
+    }
+    s
+  }
+  for line in polylines {
+    if line.length() < 2 {
+      continue
+    }
+    // Normalize phase to [0, cycle).
+    let mut phase = offset - (offset / cycle).floor() * cycle
+    if phase < 0.0 {
+      phase = phase + cycle
+    }
+    // Find the pattern index containing `phase` and how much of that
+    // element is left.
+    let mut dash_index = 0
+    let mut consumed = 0.0
+    while dash_index < pattern.length() &&
+          consumed + pattern[dash_index] <= phase {
+      consumed = consumed + pattern[dash_index]
+      dash_index = dash_index + 1
+    }
+    // Guard against floating-point drift past the end of pattern.
+    if dash_index >= pattern.length() {
+      dash_index = 0
+    }
+    let mut dash_remaining = pattern[dash_index] - (phase - consumed)
+    let mut dash_on = dash_index % 2 == 0
+    // Current output polyline (for an on segment in progress).
+    let mut current : Array[(Double, Double)] = []
+    let mut current_started = false
+    for i in 0..<(line.length() - 1) {
+      let (ax, ay) = line[i]
+      let (bx, by) = line[i + 1]
+      let dx = bx - ax
+      let dy = by - ay
+      let seg_len = (dx * dx + dy * dy).sqrt()
+      if seg_len == 0.0 {
+        continue
+      }
+      let mut t = 0.0
+      if dash_on && !current_started {
+        current = [(ax, ay)]
+        current_started = true
+      }
+      while t < 1.0 {
+        let seg_remaining = seg_len * (1.0 - t)
+        let take = if seg_remaining < dash_remaining {
+          seg_remaining
+        } else {
+          dash_remaining
+        }
+        let new_t = t + take / seg_len
+        let px = ax + dx * new_t
+        let py = ay + dy * new_t
+        if dash_on {
+          if !current_started {
+            current = [(px, py)]
+            current_started = true
+          } else {
+            current.push((px, py))
+          }
+        } else if current_started {
+          if current.length() >= 2 {
+            result.push(current)
+          }
+          current = []
+          current_started = false
+        }
+        dash_remaining = dash_remaining - take
+        t = new_t
+        if dash_remaining <= 0.0 {
+          dash_index = (dash_index + 1) % pattern.length()
+          dash_remaining = pattern[dash_index]
+          dash_on = dash_index % 2 == 0
+          if dash_on && !current_started {
+            current = [(px, py)]
+            current_started = true
+          }
+        }
+      }
+    }
+    if current_started && current.length() >= 2 {
+      result.push(current)
+    }
+  }
+  result
+}

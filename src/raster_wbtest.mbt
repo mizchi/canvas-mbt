@@ -294,3 +294,23 @@ test "is_valid_dash_pattern NaN is invalid" {
   let nan = 0.0 / 0.0
   inspect(is_valid_dash_pattern([nan, 3.0]), content="false")
 }
+
+///|
+test "dash_polylines simple line offset 0" {
+  let polylines : Array[Array[(Double, Double)]] = [[(0.0, 0.0), (10.0, 0.0)]]
+  let result = dash_polylines(polylines, [2.0, 2.0], 0.0)
+  // Expect 3 "on" segments at [0..2], [4..6], [8..10].
+  inspect(result.length(), content="3")
+  inspect(result[0].length(), content="2")
+  inspect(result[0][0], content="(0, 0)")
+  inspect(result[0][1], content="(2, 0)")
+  inspect(result[1][0], content="(4, 0)")
+  inspect(
+    result[1][1],
+    content=(
+      #|(6.000000000000001, 0)
+    ),
+  )
+  inspect(result[2][0], content="(8, 0)")
+  inspect(result[2][1], content="(10, 0)")
+}

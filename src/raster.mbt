@@ -320,7 +320,6 @@ pub fn stroke_polylines(
   global_alpha : Double,
   aa : Bool,
 ) -> Unit {
-  let _ = line_join
   let half_w = line_width * 0.5
   let miter_limit = 10.0
   let outlined : Array[Array[(Double, Double)]] = []
@@ -426,6 +425,22 @@ pub fn stroke_polylines(
         let off_y = in_ny_raw * half_w
         left.push((x + off_x, y + off_y))
         right.push((x - off_x, y - off_y))
+      } else if line_join == LineJoin::Bevel {
+        // Bevel join — push 2 points on the outer side, 1 on the inner.
+        // Outer side is determined by the sign of the cross product of
+        // incoming and outgoing direction vectors.
+        let cross_z = in_dx * out_dy - in_dy * out_dx
+        if cross_z > 0.0 {
+          // Outer side is left (positive normal direction).
+          left.push((x + in_nx_raw * half_w, y + in_ny_raw * half_w))
+          left.push((x + out_nx_raw * half_w, y + out_ny_raw * half_w))
+          right.push((x - in_nx_raw * half_w, y - in_ny_raw * half_w))
+        } else {
+          // Outer side is right (negative normal direction).
+          left.push((x + in_nx_raw * half_w, y + in_ny_raw * half_w))
+          right.push((x - in_nx_raw * half_w, y - in_ny_raw * half_w))
+          right.push((x - out_nx_raw * half_w, y - out_ny_raw * half_w))
+        }
       } else {
         // Interior miter (with bevel fallback).
         let dot = avg_nx * in_nx_raw + avg_ny * in_ny_raw

@@ -449,3 +449,54 @@ test "round cap is between butt and square in pixel extent" {
   inspect(counts[1] > counts[0], content="true")
   inspect(counts[1] < counts[2], content="true")
 }
+
+///|
+test "bevel join cuts the outer corner flat" {
+  // 90-degree L-path. With miter (default), the outer corner has a sharp
+  // point. With bevel, the outer corner is a flat cut with fewer pixels.
+  let polylines : Array[Array[(Double, Double)]] = [
+    [(4.0, 4.0), (12.0, 4.0), (12.0, 12.0)],
+  ]
+  let pixels_miter = FixedArray::make(16 * 16 * 4, b'\x00')
+  stroke_polylines(
+    pixels_miter,
+    16,
+    16,
+    polylines,
+    FillStyle::Solid(Color::rgb(255, 255, 255)),
+    4.0,
+    LineCap::Butt,
+    LineJoin::Miter,
+    Matrix2D::identity(),
+    None,
+    1.0,
+    false,
+  )
+  let pixels_bevel = FixedArray::make(16 * 16 * 4, b'\x00')
+  stroke_polylines(
+    pixels_bevel,
+    16,
+    16,
+    polylines,
+    FillStyle::Solid(Color::rgb(255, 255, 255)),
+    4.0,
+    LineCap::Butt,
+    LineJoin::Bevel,
+    Matrix2D::identity(),
+    None,
+    1.0,
+    false,
+  )
+  let mut miter_count = 0
+  let mut bevel_count = 0
+  for i in 0..<(16 * 16) {
+    if pixels_miter[i * 4 + 3] > b'\x00' {
+      miter_count = miter_count + 1
+    }
+    if pixels_bevel[i * 4 + 3] > b'\x00' {
+      bevel_count = bevel_count + 1
+    }
+  }
+  // Bevel cuts the outer corner, so bevel has fewer pixels than miter.
+  inspect(bevel_count < miter_count, content="true")
+}

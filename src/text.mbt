@@ -86,32 +86,41 @@ pub fn Context::fill_text(
   let ch = self.canvas.height
   let mut pen_x = x
   let pen_y = y
+  let size_bucket = (size * 4.0).to_int()
   for ch_char in text {
     let codepoint = ch_char.to_int()
-    match @font.rasterize_glyph(font, codepoint, size) {
-      None => ()
-      Some(bitmap) => {
-        let (dest_x, dest_y) = self.state.transform.transform_point(
-          pen_x, pen_y,
-        )
-        // The bitmap origin is the top-left corner of the glyph's bounding
-        // box; the pen sits on the alphabetic baseline, so shift up by the
-        // bitmap height (good enough for v0 without per-glyph bearings).
-        let dst_x0 = dest_x.floor().to_int()
-        let dst_y0 = (dest_y - bitmap.height.to_double()).floor().to_int()
-        blit_glyph(
-          pixels,
-          cw,
-          ch,
-          bitmap,
-          dst_x0,
-          dst_y0,
-          color,
-          global_alpha,
-          self.state.clip,
-        )
-      }
+    let gid = font.glyph_index(codepoint)
+    let cache_key = gid * 10000 + size_bucket
+    let bitmap = match self.glyph_cache.get(cache_key) {
+      Some(cached) => cached
+      None =>
+        match @font.rasterize_glyph(font, codepoint, size) {
+          None => {
+            pen_x = pen_x + advance_for(font, codepoint, size)
+            continue
+          }
+          Some(bm) => {
+            self.glyph_cache[cache_key] = bm
+            bm
+          }
+        }
     }
+    let (dest_x, dest_y) = self.state.transform.transform_point(
+      pen_x, pen_y,
+    )
+    let dst_x0 = dest_x.floor().to_int()
+    let dst_y0 = (dest_y - bitmap.height.to_double()).floor().to_int()
+    blit_glyph(
+      pixels,
+      cw,
+      ch,
+      bitmap,
+      dst_x0,
+      dst_y0,
+      color,
+      global_alpha,
+      self.state.clip,
+    )
     pen_x = pen_x + advance_for(font, codepoint, size)
   }
   // `pen_y` is intentionally unused after the loop; keep it bound so the

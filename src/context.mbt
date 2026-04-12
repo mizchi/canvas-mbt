@@ -5,6 +5,7 @@ pub struct Context {
   mut state : DrawState
   stack : Array[DrawState]
   mut current_path : Path2D
+  glyph_cache : Map[Int, @font.GlyphBitmap]
 }
 
 ///|
@@ -14,6 +15,7 @@ pub fn Context::new(canvas : Canvas) -> Context {
     state: DrawState::default(),
     stack: [],
     current_path: Path2D::new(),
+    glyph_cache: {},
   }
 }
 
@@ -53,6 +55,7 @@ pub fn Context::set_font(
   font : @font.TTFont,
   size_px : Double,
 ) -> Unit {
+  self.glyph_cache.clear()
   self.state.font = Some(font)
   self.state.font_size = size_px
 }

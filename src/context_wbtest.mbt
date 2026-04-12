@@ -114,3 +114,10 @@ test "Context::round_rect_uniform equals round_rect with [r]" {
     )
   }
 }
+
+///|
+test "glyph_cache is accessible on Context" {
+  let canvas = Canvas::new(16, 16)
+  let ctx = canvas.context()
+  inspect(ctx.glyph_cache.length(), content="0")
+}

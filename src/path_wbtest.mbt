@@ -171,7 +171,7 @@ test "emit_arc_cubics: rotated ellipse endpoint" {
   match p.commands[0] {
     CubicTo(_, _, _, _, x, y) => {
       let sqrt2_2 = 0.7071067811865476
-      let dx = x - (-sqrt2_2)
+      let dx = x - -sqrt2_2
       let dy = y - sqrt2_2
       inspect(dx * dx + dy * dy < 1.0e-20, content="true")
     }

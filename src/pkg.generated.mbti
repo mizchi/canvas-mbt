@@ -87,12 +87,14 @@ pub struct Context {
   mut current_path : Path2D
 }
 pub fn Context::arc(Self, Double, Double, Double, Double, Double, counterclockwise? : Bool) -> Unit
+pub fn Context::arc_to(Self, Double, Double, Double, Double, Double) -> Unit
 pub fn Context::begin_path(Self) -> Unit
 pub fn Context::bezier_curve_to(Self, Double, Double, Double, Double, Double, Double) -> Unit
 pub fn Context::clear_rect(Self, Double, Double, Double, Double) -> Unit
 pub fn Context::clip(Self) -> Unit
 pub fn Context::close_path(Self) -> Unit
 pub fn Context::draw_image(Self, @image.ImageData, Double, Double, scale? : (Double, Double)?, src_rect? : (Double, Double, Double, Double)?, smoothing? : Bool) -> Unit
+pub fn Context::ellipse(Self, Double, Double, Double, Double, Double, Double, Double, counterclockwise? : Bool) -> Unit
 pub fn Context::fill(Self) -> Unit
 pub fn Context::fill_path(Self, Path2D) -> Unit
 pub fn Context::fill_rect(Self, Double, Double, Double, Double) -> Unit
@@ -106,6 +108,8 @@ pub fn Context::rect(Self, Double, Double, Double, Double) -> Unit
 pub fn Context::reset_transform(Self) -> Unit
 pub fn Context::restore(Self) -> Unit
 pub fn Context::rotate(Self, Double) -> Unit
+pub fn Context::round_rect(Self, Double, Double, Double, Double, Array[Double]) -> Unit
+pub fn Context::round_rect_uniform(Self, Double, Double, Double, Double, Double) -> Unit
 pub fn Context::save(Self) -> Unit
 pub fn Context::scale(Self, Double, Double) -> Unit
 pub fn Context::set_fill_style(Self, Color) -> Unit
@@ -205,13 +209,16 @@ pub struct Path2D {
   commands : Array[PathCmd]
 }
 pub fn Path2D::arc(Self, Double, Double, Double, Double, Double, counterclockwise? : Bool) -> Unit
+pub fn Path2D::arc_to(Self, Double, Double, Double, Double, Double) -> Unit
 pub fn Path2D::bezier_curve_to(Self, Double, Double, Double, Double, Double, Double) -> Unit
 pub fn Path2D::close(Self) -> Unit
+pub fn Path2D::ellipse(Self, Double, Double, Double, Double, Double, Double, Double, counterclockwise? : Bool) -> Unit
 pub fn Path2D::line_to(Self, Double, Double) -> Unit
 pub fn Path2D::move_to(Self, Double, Double) -> Unit
 pub fn Path2D::new() -> Self
 pub fn Path2D::quadratic_curve_to(Self, Double, Double, Double, Double) -> Unit
 pub fn Path2D::rect(Self, Double, Double, Double, Double) -> Unit
+pub fn Path2D::round_rect(Self, Double, Double, Double, Double, Array[Double]) -> Unit
 
 pub enum PathCmd {
   MoveTo(Double, Double)

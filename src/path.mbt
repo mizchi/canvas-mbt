@@ -244,15 +244,7 @@ pub fn Path2D::ellipse(
   let sy = cy + qx * sin_rot + qy * cos_rot
   self.commands.push(PathCmd::MoveTo(sx, sy))
   emit_arc_cubics(
-    self,
-    cx,
-    cy,
-    rx_abs,
-    ry_abs,
-    rotation,
-    start_angle,
-    end_angle,
-    counterclockwise,
+    self, cx, cy, rx_abs, ry_abs, rotation, start_angle, end_angle, counterclockwise,
   )
 }
 
@@ -346,7 +338,15 @@ pub fn Path2D::round_rect(
   let mut r_tl = radii[0]
   let mut r_tr = if n >= 2 { radii[1] } else { radii[0] }
   let mut r_br = if n >= 3 { radii[2] } else { radii[0] }
-  let mut r_bl = if n == 4 { radii[3] } else if n == 2 { radii[1] } else if n == 3 { radii[1] } else { radii[0] }
+  let mut r_bl = if n == 4 {
+    radii[3]
+  } else if n == 2 {
+    radii[1]
+  } else if n == 3 {
+    radii[1]
+  } else {
+    radii[0]
+  }
   // 2. Absolute value
   if r_tl < 0.0 {
     r_tl = -r_tl
@@ -405,25 +405,57 @@ pub fn Path2D::round_rect(
   self.commands.push(PathCmd::LineTo(x + w - r_tr, y))
   // Top-right corner
   emit_arc_cubics(
-    self, x + w - r_tr, y + r_tr, r_tr, r_tr, 0.0, -half_pi, 0.0, false,
+    self,
+    x + w - r_tr,
+    y + r_tr,
+    r_tr,
+    r_tr,
+    0.0,
+    -half_pi,
+    0.0,
+    false,
   )
   // Right edge
   self.commands.push(PathCmd::LineTo(x + w, y + h - r_br))
   // Bottom-right corner
   emit_arc_cubics(
-    self, x + w - r_br, y + h - r_br, r_br, r_br, 0.0, 0.0, half_pi, false,
+    self,
+    x + w - r_br,
+    y + h - r_br,
+    r_br,
+    r_br,
+    0.0,
+    0.0,
+    half_pi,
+    false,
   )
   // Bottom edge
   self.commands.push(PathCmd::LineTo(x + r_bl, y + h))
   // Bottom-left corner
   emit_arc_cubics(
-    self, x + r_bl, y + h - r_bl, r_bl, r_bl, 0.0, half_pi, pi, false,
+    self,
+    x + r_bl,
+    y + h - r_bl,
+    r_bl,
+    r_bl,
+    0.0,
+    half_pi,
+    pi,
+    false,
   )
   // Left edge
   self.commands.push(PathCmd::LineTo(x, y + r_tl))
   // Top-left corner
   emit_arc_cubics(
-    self, x + r_tl, y + r_tl, r_tl, r_tl, 0.0, pi, pi + half_pi, false,
+    self,
+    x + r_tl,
+    y + r_tl,
+    r_tl,
+    r_tl,
+    0.0,
+    pi,
+    pi + half_pi,
+    false,
   )
   self.commands.push(PathCmd::Close)
 }

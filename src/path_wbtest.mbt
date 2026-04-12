@@ -273,3 +273,89 @@ test "arc_to: right-angle produces LineTo + cubic" {
     _ => fail("expected CubicTo at index 2")
   }
 }
+
+///|
+test "round_rect: length 1 uniform radii" {
+  let p = Path2D::new()
+  p.round_rect(0.0, 0.0, 20.0, 20.0, [5.0])
+  // 1 MoveTo + 4 LineTo + 4 CubicTo (each corner 90°) + 1 Close = 10
+  inspect(p.commands.length(), content="10")
+  match p.commands[0] {
+    MoveTo(x, _) => inspect(x, content="5")
+    _ => fail("expected MoveTo")
+  }
+  match p.commands[p.commands.length() - 1] {
+    Close => ()
+    _ => fail("expected Close at end")
+  }
+}
+
+///|
+test "round_rect: length 2 array" {
+  let p = Path2D::new()
+  p.round_rect(0.0, 0.0, 20.0, 20.0, [3.0, 7.0])
+  // tl=br=3, tr=bl=7
+  inspect(p.commands.length(), content="10")
+  match p.commands[0] {
+    MoveTo(x, y) => {
+      inspect(x, content="3")
+      inspect(y, content="0")
+    }
+    _ => fail("expected MoveTo")
+  }
+}
+
+///|
+test "round_rect: length 3 array" {
+  let p = Path2D::new()
+  p.round_rect(0.0, 0.0, 20.0, 20.0, [1.0, 2.0, 3.0])
+  // tl=1, tr=bl=2, br=3
+  inspect(p.commands.length(), content="10")
+  match p.commands[0] {
+    MoveTo(x, _) => inspect(x, content="1")
+    _ => fail("expected MoveTo")
+  }
+}
+
+///|
+test "round_rect: length 4 array" {
+  let p = Path2D::new()
+  p.round_rect(0.0, 0.0, 20.0, 20.0, [1.0, 2.0, 3.0, 4.0])
+  // tl=1, tr=2, br=3, bl=4
+  inspect(p.commands.length(), content="10")
+  match p.commands[0] {
+    MoveTo(x, _) => inspect(x, content="1")
+    _ => fail("expected MoveTo")
+  }
+}
+
+///|
+test "round_rect: length 5 emits nothing" {
+  let p = Path2D::new()
+  p.round_rect(0.0, 0.0, 10.0, 10.0, [1.0, 2.0, 3.0, 4.0, 5.0])
+  inspect(p.commands.length(), content="0")
+}
+
+///|
+test "round_rect: radii scale down" {
+  let p = Path2D::new()
+  // w=10, h=10, radii=[8] → each pair sums to 16 > 10
+  // scale = 10 / 16 = 0.625, effective r = 8 * 0.625 = 5
+  p.round_rect(0.0, 0.0, 10.0, 10.0, [8.0])
+  match p.commands[0] {
+    MoveTo(x, _) => inspect(x, content="5")
+    _ => fail("expected MoveTo")
+  }
+}
+
+///|
+test "round_rect: negative w/h flips" {
+  let p1 = Path2D::new()
+  p1.round_rect(10.0, 10.0, -10.0, -10.0, [2.0])
+  let p2 = Path2D::new()
+  p2.round_rect(0.0, 0.0, 10.0, 10.0, [2.0])
+  inspect(p1.commands.length() == p2.commands.length(), content="true")
+  for i in 0..<p1.commands.length() {
+    inspect(p1.commands[i] == p2.commands[i], content="true")
+  }
+}

@@ -324,6 +324,111 @@ pub fn Path2D::arc_to(
 }
 
 ///|
+/// Append a rounded rectangle sub-path. Mirrors HTML Canvas `roundRect()`.
+///
+/// `radii` length: 1 = uniform, 2 = (tl/br, tr/bl), 3 = (tl, tr/bl, br),
+/// 4 = (tl, tr, br, bl). Invalid lengths → nothing emitted.
+/// Negative radii → abs(). Negative w/h → rect flips.
+/// Radii exceeding min(|w|,|h|)/2 are proportionally scaled.
+pub fn Path2D::round_rect(
+  self : Path2D,
+  x : Double,
+  y : Double,
+  w : Double,
+  h : Double,
+  radii : Array[Double],
+) -> Unit {
+  // 1. Expand to 4 corners (tl, tr, br, bl)
+  let n = radii.length()
+  if n != 1 && n != 2 && n != 3 && n != 4 {
+    return // invalid length — emit nothing
+  }
+  let mut r_tl = radii[0]
+  let mut r_tr = if n >= 2 { radii[1] } else { radii[0] }
+  let mut r_br = if n >= 3 { radii[2] } else { radii[0] }
+  let mut r_bl = if n == 4 { radii[3] } else if n == 2 { radii[1] } else if n == 3 { radii[1] } else { radii[0] }
+  // 2. Absolute value
+  if r_tl < 0.0 {
+    r_tl = -r_tl
+  }
+  if r_tr < 0.0 {
+    r_tr = -r_tr
+  }
+  if r_br < 0.0 {
+    r_br = -r_br
+  }
+  if r_bl < 0.0 {
+    r_bl = -r_bl
+  }
+  // 3. Normalize negative dimensions
+  let mut x = x
+  let mut y = y
+  let mut w = w
+  let mut h = h
+  if w < 0.0 {
+    x = x + w
+    w = -w
+  }
+  if h < 0.0 {
+    y = y + h
+    h = -h
+  }
+  // 4. Proportional scale-down (HTML Canvas spec)
+  let mut scale = 1.0
+  let top = r_tl + r_tr
+  if top > 0.0 && w / top < scale {
+    scale = w / top
+  }
+  let right = r_tr + r_br
+  if right > 0.0 && h / right < scale {
+    scale = h / right
+  }
+  let bottom = r_br + r_bl
+  if bottom > 0.0 && w / bottom < scale {
+    scale = w / bottom
+  }
+  let left = r_bl + r_tl
+  if left > 0.0 && h / left < scale {
+    scale = h / left
+  }
+  if scale < 1.0 {
+    r_tl = r_tl * scale
+    r_tr = r_tr * scale
+    r_br = r_br * scale
+    r_bl = r_bl * scale
+  }
+  // 5. Emit sub-path (clockwise, top edge first)
+  let half_pi = @math.PI / 2.0
+  let pi = @math.PI
+  // Top edge
+  self.commands.push(PathCmd::MoveTo(x + r_tl, y))
+  self.commands.push(PathCmd::LineTo(x + w - r_tr, y))
+  // Top-right corner
+  emit_arc_cubics(
+    self, x + w - r_tr, y + r_tr, r_tr, r_tr, 0.0, -half_pi, 0.0, false,
+  )
+  // Right edge
+  self.commands.push(PathCmd::LineTo(x + w, y + h - r_br))
+  // Bottom-right corner
+  emit_arc_cubics(
+    self, x + w - r_br, y + h - r_br, r_br, r_br, 0.0, 0.0, half_pi, false,
+  )
+  // Bottom edge
+  self.commands.push(PathCmd::LineTo(x + r_bl, y + h))
+  // Bottom-left corner
+  emit_arc_cubics(
+    self, x + r_bl, y + h - r_bl, r_bl, r_bl, 0.0, half_pi, pi, false,
+  )
+  // Left edge
+  self.commands.push(PathCmd::LineTo(x, y + r_tl))
+  // Top-left corner
+  emit_arc_cubics(
+    self, x + r_tl, y + r_tl, r_tl, r_tl, 0.0, pi, pi + half_pi, false,
+  )
+  self.commands.push(PathCmd::Close)
+}
+
+///|
 /// Approximate a circular arc with cubic Beziers of at most 90° per segment.
 /// Angles are in radians, measured from the +X axis. The arc is traversed
 /// counter-clockwise when `counterclockwise=true`, clockwise otherwise

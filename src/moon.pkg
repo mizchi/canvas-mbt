@@ -1,6 +1,7 @@
 import {
   "mizchi/font" @font,
   "mizchi/image" @image,
+  "moonbitlang/core/bench",
   "moonbitlang/core/math",
   "moonbitlang/core/string",
 }

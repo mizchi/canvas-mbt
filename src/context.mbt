@@ -427,3 +427,64 @@ pub fn Context::set_line_cap(self : Context, cap : LineCap) -> Unit {
 pub fn Context::set_line_join(self : Context, join : LineJoin) -> Unit {
   self.state.line_join = join
 }
+
+///|
+pub fn Context::ellipse(
+  self : Context,
+  x : Double,
+  y : Double,
+  rx : Double,
+  ry : Double,
+  rotation : Double,
+  start_angle : Double,
+  end_angle : Double,
+  counterclockwise? : Bool = false,
+) -> Unit {
+  self.current_path.ellipse(
+    x,
+    y,
+    rx,
+    ry,
+    rotation,
+    start_angle,
+    end_angle,
+    counterclockwise~,
+  )
+}
+
+///|
+pub fn Context::arc_to(
+  self : Context,
+  x1 : Double,
+  y1 : Double,
+  x2 : Double,
+  y2 : Double,
+  radius : Double,
+) -> Unit {
+  self.current_path.arc_to(x1, y1, x2, y2, radius)
+}
+
+///|
+pub fn Context::round_rect(
+  self : Context,
+  x : Double,
+  y : Double,
+  w : Double,
+  h : Double,
+  radii : Array[Double],
+) -> Unit {
+  self.current_path.round_rect(x, y, w, h, radii)
+}
+
+///|
+/// Convenience for a rounded rect with all four corners at the same radius.
+pub fn Context::round_rect_uniform(
+  self : Context,
+  x : Double,
+  y : Double,
+  w : Double,
+  h : Double,
+  r : Double,
+) -> Unit {
+  self.current_path.round_rect(x, y, w, h, [r])
+}

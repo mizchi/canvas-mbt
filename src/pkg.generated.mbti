@@ -85,6 +85,7 @@ pub struct Context {
   mut state : DrawState
   stack : Array[DrawState]
   mut current_path : Path2D
+  glyph_cache : Map[Int, @font.GlyphBitmap]
 }
 pub fn Context::arc(Self, Double, Double, Double, Double, Double, counterclockwise? : Bool) -> Unit
 pub fn Context::arc_to(Self, Double, Double, Double, Double, Double) -> Unit

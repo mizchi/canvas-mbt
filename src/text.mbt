@@ -105,9 +105,7 @@ pub fn Context::fill_text(
           }
         }
     }
-    let (dest_x, dest_y) = self.state.transform.transform_point(
-      pen_x, pen_y,
-    )
+    let (dest_x, dest_y) = self.state.transform.transform_point(pen_x, pen_y)
     let dst_x0 = dest_x.floor().to_int()
     let dst_y0 = (dest_y - bitmap.height.to_double()).floor().to_int()
     blit_glyph(

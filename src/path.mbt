@@ -193,6 +193,33 @@ fn emit_arc_cubics(
 }
 
 ///|
+/// Return the current pen position — the endpoint of the last command.
+/// For `Close`, scans backward to the matching `MoveTo` (DOM semantics).
+/// Returns `None` for an empty path.
+fn current_point(path : Path2D) -> (Double, Double)? {
+  let len = path.commands.length()
+  if len == 0 {
+    return None
+  }
+  match path.commands[len - 1] {
+    MoveTo(x, y) => Some((x, y))
+    LineTo(x, y) => Some((x, y))
+    QuadTo(_, _, x, y) => Some((x, y))
+    CubicTo(_, _, _, _, x, y) => Some((x, y))
+    Close => {
+      // Scan backward for most recent MoveTo
+      for i = len - 2; i >= 0; i = i - 1 {
+        match path.commands[i] {
+          MoveTo(x, y) => return Some((x, y))
+          _ => continue
+        }
+      }
+      None
+    }
+  }
+}
+
+///|
 /// Append an elliptical arc. Mirrors HTML Canvas `ellipse()`.
 /// Emits `MoveTo` to the arc start, then ≤90° cubic Bezier segments.
 /// Silent normalization: negative `rx`/`ry` → absolute value.
@@ -227,6 +254,73 @@ pub fn Path2D::ellipse(
     end_angle,
     counterclockwise,
   )
+}
+
+///|
+/// Append a tangent arc between two lines. Mirrors HTML Canvas `arcTo()`.
+/// Silent normalization: negative `radius` → absolute value.
+/// Degenerate cases (no current point, collinear, r=0) → `LineTo(x1, y1)`.
+pub fn Path2D::arc_to(
+  self : Path2D,
+  x1 : Double,
+  y1 : Double,
+  x2 : Double,
+  y2 : Double,
+  radius : Double,
+) -> Unit {
+  let r = if radius < 0.0 { -radius } else { radius }
+  // 1. Current point
+  let p0 = match current_point(self) {
+    Some(pt) => pt
+    None => {
+      self.commands.push(PathCmd::MoveTo(x1, y1))
+      return
+    }
+  }
+  // 2. Vectors from p1 to p0, p1 to p2
+  let v1x = p0.0 - x1
+  let v1y = p0.1 - y1
+  let v2x = x2 - x1
+  let v2y = y2 - y1
+  let len1 = (v1x * v1x + v1y * v1y).sqrt()
+  let len2 = (v2x * v2x + v2y * v2y).sqrt()
+  // 3. Degenerate checks
+  if len1 == 0.0 || len2 == 0.0 || r == 0.0 {
+    self.commands.push(PathCmd::LineTo(x1, y1))
+    return
+  }
+  let cross = v1x * v2y - v1y * v2x
+  if cross.abs() < 1.0e-12 * len1 * len2 {
+    self.commands.push(PathCmd::LineTo(x1, y1))
+    return
+  }
+  // 4. Normalize
+  let n1x = v1x / len1
+  let n1y = v1y / len1
+  let n2x = v2x / len2
+  let n2y = v2y / len2
+  // 5. Half-angle geometry
+  let cos_theta = n1x * n2x + n1y * n2y
+  let sin_theta = (1.0 - cos_theta * cos_theta).sqrt()
+  let d = r * (1.0 + cos_theta) / sin_theta
+  // 6. Tangent points
+  let t1x = x1 + d * n1x
+  let t1y = y1 + d * n1y
+  let t2x = x1 + d * n2x
+  let t2y = y1 + d * n2y
+  // 7. Arc center via perpendicular from t1
+  let sign = if cross > 0.0 { 1.0 } else { -1.0 }
+  let perp_x = -n1y
+  let perp_y = n1x
+  let cx = t1x + r * sign * perp_x
+  let cy = t1y + r * sign * perp_y
+  // 8. Start/end angles
+  let a0 = @math.atan2(t1y - cy, t1x - cx)
+  let a1 = @math.atan2(t2y - cy, t2x - cx)
+  let ccw = cross > 0.0
+  // 9. Emit
+  self.commands.push(PathCmd::LineTo(t1x, t1y))
+  emit_arc_cubics(self, cx, cy, r, r, 0.0, a0, a1, ccw)
 }
 
 ///|

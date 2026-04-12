@@ -178,3 +178,98 @@ test "emit_arc_cubics: rotated ellipse endpoint" {
     _ => fail("expected CubicTo")
   }
 }
+
+///|
+test "current_point: empty returns None" {
+  let p = Path2D::new()
+  inspect(current_point(p), content="None")
+}
+
+///|
+test "current_point: after MoveTo" {
+  let p = Path2D::new()
+  p.move_to(3.0, 4.0)
+  inspect(current_point(p), content="Some((3, 4))")
+}
+
+///|
+test "current_point: after Close returns subpath start" {
+  let p = Path2D::new()
+  p.move_to(1.0, 2.0)
+  p.line_to(3.0, 4.0)
+  p.close()
+  inspect(current_point(p), content="Some((1, 2))")
+}
+
+///|
+test "current_point: after CubicTo returns endpoint" {
+  let p = Path2D::new()
+  p.move_to(0.0, 0.0)
+  p.bezier_curve_to(1.0, 2.0, 3.0, 4.0, 5.0, 6.0)
+  inspect(current_point(p), content="Some((5, 6))")
+}
+
+///|
+test "arc_to: empty path emits MoveTo only" {
+  let p = Path2D::new()
+  p.arc_to(1.0, 2.0, 3.0, 4.0, 5.0)
+  inspect(p.commands.length(), content="1")
+  inspect(p.commands[0], content="MoveTo(1, 2)")
+}
+
+///|
+test "arc_to: collinear falls back to LineTo" {
+  let p = Path2D::new()
+  p.move_to(0.0, 0.0)
+  p.arc_to(5.0, 0.0, 10.0, 0.0, 2.0)
+  inspect(p.commands.length(), content="2")
+  inspect(p.commands[1], content="LineTo(5, 0)")
+}
+
+///|
+test "arc_to: zero radius falls back to LineTo" {
+  let p = Path2D::new()
+  p.move_to(0.0, 0.0)
+  p.arc_to(5.0, 5.0, 10.0, 10.0, 0.0)
+  inspect(p.commands.length(), content="2")
+  inspect(p.commands[1], content="LineTo(5, 5)")
+}
+
+///|
+test "arc_to: negative radius normalized" {
+  let p1 = Path2D::new()
+  p1.move_to(0.0, 10.0)
+  p1.arc_to(0.0, 0.0, 10.0, 0.0, 5.0)
+  let p2 = Path2D::new()
+  p2.move_to(0.0, 10.0)
+  p2.arc_to(0.0, 0.0, 10.0, 0.0, -5.0)
+  inspect(p1.commands.length() == p2.commands.length(), content="true")
+  for i in 0..<p1.commands.length() {
+    inspect(p1.commands[i] == p2.commands[i], content="true")
+  }
+}
+
+///|
+test "arc_to: right-angle produces LineTo + cubic" {
+  let p = Path2D::new()
+  p.move_to(0.0, 10.0)
+  p.arc_to(0.0, 0.0, 10.0, 0.0, 5.0)
+  // Expect: MoveTo(0,10) + LineTo(near 0,5) + CubicTo(end near 5,0)
+  inspect(p.commands.length(), content="3")
+  match p.commands[1] {
+    LineTo(x, y) => {
+      let dx = x - 0.0
+      let dy = y - 5.0
+      inspect(dx * dx + dy * dy < 1.0e-10, content="true")
+    }
+    _ => fail("expected LineTo at index 1")
+  }
+  match p.commands[2] {
+    CubicTo(_, _, _, _, x, y) => {
+      let dx = x - 5.0
+      let dy = y - 0.0
+      inspect(dx * dx + dy * dy < 1.0e-10, content="true")
+    }
+    _ => fail("expected CubicTo at index 2")
+  }
+}

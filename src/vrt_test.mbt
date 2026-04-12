@@ -407,3 +407,58 @@ fn scene_dashed_round_cap() -> @canvas.Canvas {
 test "VRT dashed_round_cap" {
   assert_matches_golden(scene_dashed_round_cap(), "dashed_round_cap")
 }
+
+///|
+fn scene_ellipse_fill() -> @canvas.Canvas {
+  let canvas = @canvas.Canvas::new(32, 32, antialias=true)
+  let ctx = canvas.context()
+  ctx.set_fill_style(@canvas.Color::rgb(255, 0, 0))
+  let pi_over_6 = 0.5235987755982988
+  let tau = 6.283185307179586
+  ctx.begin_path()
+  ctx.ellipse(16.0, 16.0, 10.0, 5.0, pi_over_6, 0.0, tau)
+  ctx.close_path()
+  ctx.fill()
+  canvas
+}
+
+///|
+test "VRT ellipse_fill" {
+  assert_matches_golden(scene_ellipse_fill(), "ellipse_fill")
+}
+
+///|
+fn scene_arc_to_corner() -> @canvas.Canvas {
+  let canvas = @canvas.Canvas::new(32, 32, antialias=true)
+  let ctx = canvas.context()
+  ctx.set_stroke_style(@canvas.Color::rgb(0, 0, 0))
+  ctx.set_line_width(1.0)
+  ctx.begin_path()
+  ctx.move_to(5.0, 25.0)
+  ctx.arc_to(25.0, 25.0, 25.0, 5.0, 8.0)
+  ctx.line_to(25.0, 5.0)
+  ctx.stroke()
+  canvas
+}
+
+///|
+test "VRT arc_to_corner" {
+  assert_matches_golden(scene_arc_to_corner(), "arc_to_corner")
+}
+
+///|
+fn scene_round_rect_fill() -> @canvas.Canvas {
+  let canvas = @canvas.Canvas::new(32, 32, antialias=true)
+  let ctx = canvas.context()
+  ctx.set_fill_style(@canvas.Color::rgb(128, 0, 255))
+  ctx.begin_path()
+  ctx.round_rect(4.0, 4.0, 24.0, 24.0, [2.0, 6.0, 10.0, 4.0])
+  ctx.close_path()
+  ctx.fill()
+  canvas
+}
+
+///|
+test "VRT round_rect_fill" {
+  assert_matches_golden(scene_round_rect_fill(), "round_rect_fill")
+}

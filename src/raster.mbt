@@ -81,9 +81,10 @@ pub fn fill_polylines(
   if y_max > height {
     y_max = height
   }
+  let active : Array[(Double, Int)] = []
   for y in y_min..<y_max {
     // Collect active edges and their x intersection at scanline center y+0.5.
-    let active : Array[(Double, Int)] = []
+    active.clear()
     for e in edges {
       if e.y_top <= y && y < e.y_bot {
         let x_at_center = e.x +
@@ -179,6 +180,7 @@ fn fill_polylines_aa(
   }
   // Per-row coverage buffer reused across sub-rows.
   let coverage : FixedArray[Int] = FixedArray::make(width, 0)
+  let active : Array[(Double, Int)] = []
   for y in y_min..<y_max {
     // Reset coverage row.
     for i in 0..<width {
@@ -188,7 +190,7 @@ fn fill_polylines_aa(
     for sy in 0..<4 {
       let sample_y = y.to_double() + (sy.to_double() + 0.5) / 4.0
       // Collect active edges at this sub-row.
-      let active : Array[(Double, Int)] = []
+      active.clear()
       for e in edges {
         if e.sy <= sample_y && sample_y < e.ey {
           let x_at = e.x + e.dx * (sample_y - e.y_top.to_double())
@@ -561,8 +563,9 @@ pub fn clear_polylines(
   if y_max > height {
     y_max = height
   }
+  let active : Array[(Double, Int)] = []
   for y in y_min..<y_max {
-    let active : Array[(Double, Int)] = []
+    active.clear()
     for e in edges {
       if e.y_top <= y && y < e.y_bot {
         let x_at_center = e.x +
@@ -684,13 +687,14 @@ pub fn rasterize_clip(
   }
   if aa {
     let coverage : FixedArray[Int] = FixedArray::make(width, 0)
+    let active : Array[(Double, Int)] = []
     for y in y_min..<y_max {
       for i in 0..<width {
         coverage[i] = 0
       }
       for sy in 0..<4 {
         let sample_y = y.to_double() + (sy.to_double() + 0.5) / 4.0
-        let active : Array[(Double, Int)] = []
+        active.clear()
         for e in edges {
           if e.sy <= sample_y && sample_y < e.ey {
             let x_at = e.x + e.dx * (sample_y - e.y_top.to_double())
@@ -752,8 +756,9 @@ pub fn rasterize_clip(
       }
     }
   } else {
+    let active : Array[(Double, Int)] = []
     for y in y_min..<y_max {
-      let active : Array[(Double, Int)] = []
+      active.clear()
       for e in edges {
         if e.y_top <= y && y < e.y_bot {
           let x_at_center = e.x +

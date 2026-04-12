@@ -17,6 +17,14 @@ pub fn blend_over(
   if coverage == 0 {
     return
   }
+  // Fast path: fully opaque source, full coverage, no alpha scaling
+  if src.a >= 1.0 && coverage >= 256 && global_alpha >= 1.0 {
+    pixels[offset] = src.r.to_byte()
+    pixels[offset + 1] = src.g.to_byte()
+    pixels[offset + 2] = src.b.to_byte()
+    pixels[offset + 3] = b'\xFF'
+    return
+  }
   let src_a = src.a * (coverage.to_double() / 256.0) * global_alpha
   if src_a <= 0.0 {
     return

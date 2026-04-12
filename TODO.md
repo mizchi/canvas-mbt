@@ -29,10 +29,6 @@ by expected impact. Each refers to the spec where it was deferred.
 - **`getImageData` / `putImageData` / `createImageData`** — raw pixel
   read/write API. `drawImage` covers the write side for blit cases;
   direct pixel access is mainly for post-processing.
-- **`ellipse` / `arcTo`** — path primitives beyond `arc`. Can be
-  implemented as adapters over the existing bezier flattener.
-- **`roundRect`** — convenience rect with per-corner radii. Can layer on
-  top of the existing border-radius path used by `clip()`.
 
 ## Rasterizer internals
 

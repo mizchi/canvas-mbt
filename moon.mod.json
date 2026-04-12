@@ -1,6 +1,6 @@
 {
   "name": "mizchi/canvas",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "deps": {
     "mizchi/font": "0.7.0",
     "mizchi/image": "0.3.0",

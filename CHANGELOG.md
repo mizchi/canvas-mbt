@@ -3,6 +3,34 @@
 All notable changes to `canvas-mbt` are documented here. Versions follow
 semver; tags match `vMAJOR.MINOR.PATCH`. Dates are UTC.
 
+## [0.8.0] - 2026-04-12
+
+### Added
+
+- **`Path2D::ellipse`** / **`Context::ellipse`** — generalization of `arc`
+  with two radii (`rx`, `ry`) and x-axis rotation. Mirrors HTML Canvas
+  `ellipse()`. Negative radii silently normalized.
+- **`Path2D::arc_to`** / **`Context::arc_to`** — tangent arc between two
+  lines with given radius. Mirrors HTML Canvas `arcTo()`. Degenerate
+  cases (collinear, zero radius) collapse to `LineTo`.
+- **`Path2D::round_rect`** / **`Context::round_rect`** — rounded
+  rectangle with per-corner radii (`Array[Double]`, 1/2/3/4 elements).
+  Mirrors HTML Canvas `roundRect()`. Proportional scale-down when radii
+  exceed dimensions.
+- **`Context::round_rect_uniform`** — convenience for uniform-radius
+  rounded rectangles.
+
+### Changed
+
+- **`Path2D::arc` refactored** to delegate to `Path2D::ellipse` via a
+  shared private `emit_arc_cubics` helper. Output is mathematically
+  identical; all existing VRT goldens unchanged at tolerance=0.
+
+### Tests
+
+- **149** tests on js and wasm-gc targets (+30 from v0.7).
+- 3 new VRT scenes: `ellipse_fill`, `arc_to_corner`, `round_rect_fill`.
+
 ## [0.7.0] - 2026-04-12
 
 ### Fixed

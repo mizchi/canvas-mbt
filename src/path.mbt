@@ -123,6 +123,76 @@ pub fn Path2D::close(self : Path2D) -> Unit {
 }
 
 ///|
+/// Append cubic Bezier segments approximating an elliptical arc.
+/// Caller is responsible for the preceding `MoveTo`. No `MoveTo` is emitted.
+///
+/// - `rx, ry` — unsigned radii (caller normalizes negative values)
+/// - `rotation` — rotation of the x-axis in radians
+/// - `ccw` — if true, sweep counter-clockwise
+fn emit_arc_cubics(
+  path : Path2D,
+  cx : Double,
+  cy : Double,
+  rx : Double,
+  ry : Double,
+  rotation : Double,
+  start_angle : Double,
+  end_angle : Double,
+  ccw : Bool,
+) -> Unit {
+  let tau = 2.0 * @math.PI
+  let half_pi = @math.PI / 2.0
+  let a0 = start_angle
+  let mut a1 = end_angle
+  if ccw {
+    while a1 > a0 {
+      a1 = a1 - tau
+    }
+  } else {
+    while a1 < a0 {
+      a1 = a1 + tau
+    }
+  }
+  let step = if ccw { -half_pi } else { half_pi }
+  let cos_rot = @math.cos(rotation)
+  let sin_rot = @math.sin(rotation)
+  let mut a = a0
+  while (!ccw && a < a1) || (ccw && a > a1) {
+    let next = if ccw {
+      if a + step < a1 {
+        a1
+      } else {
+        a + step
+      }
+    } else if a + step > a1 {
+      a1
+    } else {
+      a + step
+    }
+    let delta = next - a
+    let k = 4.0 / 3.0 * @math.tan(delta / 4.0)
+    let cos_a = @math.cos(a)
+    let sin_a = @math.sin(a)
+    let cos_n = @math.cos(next)
+    let sin_n = @math.sin(next)
+    let q1x = rx * (cos_a - k * sin_a)
+    let q1y = ry * (sin_a + k * cos_a)
+    let q2x = rx * (cos_n + k * sin_n)
+    let q2y = ry * (sin_n - k * cos_n)
+    let q3x = rx * cos_n
+    let q3y = ry * sin_n
+    let p1x = cx + q1x * cos_rot - q1y * sin_rot
+    let p1y = cy + q1x * sin_rot + q1y * cos_rot
+    let p2x = cx + q2x * cos_rot - q2y * sin_rot
+    let p2y = cy + q2x * sin_rot + q2y * cos_rot
+    let p3x = cx + q3x * cos_rot - q3y * sin_rot
+    let p3y = cy + q3x * sin_rot + q3y * cos_rot
+    path.commands.push(PathCmd::CubicTo(p1x, p1y, p2x, p2y, p3x, p3y))
+    a = next
+  }
+}
+
+///|
 /// Approximate a circular arc with cubic Beziers of at most 90° per segment.
 /// Uses the standard control-point distance `k = 4 * tan(delta/4) / 3`.
 ///

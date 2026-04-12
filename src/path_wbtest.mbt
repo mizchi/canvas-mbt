@@ -94,3 +94,49 @@ test "flatten double Close doesn't emit empty polyline" {
   let polylines = flatten(cmds, Matrix2D::identity(), 0.25)
   inspect(polylines.length(), content="1")
 }
+
+///|
+test "emit_arc_cubics: unit circle quarter matches arc" {
+  let p1 = Path2D::new()
+  let half_pi = 1.5707963267948966
+  p1.move_to(10.0, 0.0)
+  emit_arc_cubics(p1, 0.0, 0.0, 10.0, 10.0, 0.0, 0.0, half_pi, false)
+  let p2 = Path2D::new()
+  p2.arc(0.0, 0.0, 10.0, 0.0, half_pi, counterclockwise=false)
+  inspect(p1.commands.length(), content="2")
+  inspect(p2.commands.length(), content="2")
+  inspect(p1.commands[1] == p2.commands[1], content="true")
+}
+
+///|
+test "emit_arc_cubics: zero angle emits no cubics" {
+  let p = Path2D::new()
+  emit_arc_cubics(p, 0.0, 0.0, 10.0, 10.0, 0.0, 1.0, 1.0, false)
+  inspect(p.commands.length(), content="0")
+}
+
+///|
+test "emit_arc_cubics: full 2pi emits 4 cubics" {
+  let p = Path2D::new()
+  let tau = 6.283185307179586
+  emit_arc_cubics(p, 0.0, 0.0, 10.0, 10.0, 0.0, 0.0, tau, false)
+  inspect(p.commands.length(), content="4")
+}
+
+///|
+test "emit_arc_cubics: rotated ellipse endpoint" {
+  let p = Path2D::new()
+  let half_pi = 1.5707963267948966
+  let quarter_pi = 0.7853981633974483
+  emit_arc_cubics(p, 0.0, 0.0, 2.0, 1.0, quarter_pi, 0.0, half_pi, false)
+  inspect(p.commands.length(), content="1")
+  match p.commands[0] {
+    CubicTo(_, _, _, _, x, y) => {
+      let sqrt2_2 = 0.7071067811865476
+      let dx = x - (-sqrt2_2)
+      let dy = y - sqrt2_2
+      inspect(dx * dx + dy * dy < 1.0e-20, content="true")
+    }
+    _ => fail("expected CubicTo")
+  }
+}

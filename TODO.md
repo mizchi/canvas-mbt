@@ -48,18 +48,12 @@ by expected impact. Each refers to the spec where it was deferred.
 
 ## Performance
 
-- **Benchmark harness** — no `just bench` yet. Baseline numbers for
-  fill_rect, stroke, text, and gradient would guide optimization work.
 - **Scanline SIMD** — the tight inner loop in `fill_polylines_aa`
   (16 samples × N edges) is a candidate for the `mizchi/simd` wrapper
   on the native target. Not yet profiled.
-- **Glyph cache** — `fill_text` currently rasterizes each glyph run
-  from scratch. A LRU bitmap cache keyed by `(glyph, size)` would help
-  text-heavy scenes.
 
 ## Tooling & ecosystem
 
-- **`just bench` recipe** — once a benchmark harness exists.
 - **`crater` integration sample** — end-to-end snippet that embeds
   canvas-mbt into a browser workload, demonstrating the intended
   primary use case.

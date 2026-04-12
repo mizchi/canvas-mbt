@@ -3,6 +3,33 @@
 All notable changes to `canvas-mbt` are documented here. Versions follow
 semver; tags match `vMAJOR.MINOR.PATCH`. Dates are UTC.
 
+## [0.9.0] - 2026-04-12
+
+### Added
+
+- **Benchmark harness** (`src/bench_test.mbt`) with 8 scenes covering
+  fill, stroke, gradient, blend, and round_rect. Run via `just bench`
+  or `moon bench --target js`.
+
+### Performance
+
+- **Active-edge array reuse.** `fill_polylines_aa` and `fill_polylines`
+  now hoist the active-edge scratch array above the scanline loop and
+  `clear()` per iteration, eliminating O(rows x 4) heap allocations per
+  fill call. ~10% improvement on AA fills.
+- **`blend_over` opaque fast path.** When source color is fully opaque
+  (`a >= 1.0`), coverage is full (`256`), and `global_alpha >= 1.0`,
+  skip all Double blending and write RGBA bytes directly. Non-AA solid
+  fills ~2x faster.
+- **Glyph bitmap cache.** `fill_text` now caches `@font.rasterize_glyph`
+  results in a `Map[Int, GlyphBitmap]` keyed by `(glyph_id, size_bucket)`.
+  Repeated text rendering at the same size reuses cached bitmaps. Cache
+  is cleared on `set_font`.
+
+### Tests
+
+- **150** tests on js and wasm-gc targets (+1 from v0.8).
+
 ## [0.8.0] - 2026-04-12
 
 ### Added

@@ -124,6 +124,44 @@ test "emit_arc_cubics: full 2pi emits 4 cubics" {
 }
 
 ///|
+test "ellipse: emits MoveTo followed by cubics" {
+  let p = Path2D::new()
+  let tau = 6.283185307179586
+  p.ellipse(0.0, 0.0, 10.0, 5.0, 0.0, 0.0, tau)
+  inspect(p.commands.length(), content="5")
+  match p.commands[0] {
+    MoveTo(_, _) => ()
+    _ => fail("expected MoveTo at index 0")
+  }
+  for i in 1..<5 {
+    match p.commands[i] {
+      CubicTo(_, _, _, _, _, _) => ()
+      _ => fail("expected CubicTo at index " + i.to_string())
+    }
+  }
+}
+
+///|
+test "ellipse: negative rx/ry normalized" {
+  let p1 = Path2D::new()
+  p1.ellipse(0.0, 0.0, -3.0, -2.0, 0.0, 0.0, 3.141592653589793)
+  let p2 = Path2D::new()
+  p2.ellipse(0.0, 0.0, 3.0, 2.0, 0.0, 0.0, 3.141592653589793)
+  inspect(p1.commands.length() == p2.commands.length(), content="true")
+  for i in 0..<p1.commands.length() {
+    inspect(p1.commands[i] == p2.commands[i], content="true")
+  }
+}
+
+///|
+test "ellipse: full 2pi emits 5 commands (MoveTo + 4 CubicTo)" {
+  let p = Path2D::new()
+  let tau = 6.283185307179586
+  p.ellipse(5.0, 5.0, 8.0, 4.0, 0.5, 0.0, tau)
+  inspect(p.commands.length(), content="5")
+}
+
+///|
 test "emit_arc_cubics: rotated ellipse endpoint" {
   let p = Path2D::new()
   let half_pi = 1.5707963267948966

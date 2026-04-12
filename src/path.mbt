@@ -193,13 +193,47 @@ fn emit_arc_cubics(
 }
 
 ///|
+/// Append an elliptical arc. Mirrors HTML Canvas `ellipse()`.
+/// Emits `MoveTo` to the arc start, then ≤90° cubic Bezier segments.
+/// Silent normalization: negative `rx`/`ry` → absolute value.
+pub fn Path2D::ellipse(
+  self : Path2D,
+  cx : Double,
+  cy : Double,
+  rx : Double,
+  ry : Double,
+  rotation : Double,
+  start_angle : Double,
+  end_angle : Double,
+  counterclockwise? : Bool = false,
+) -> Unit {
+  let rx_abs = if rx < 0.0 { -rx } else { rx }
+  let ry_abs = if ry < 0.0 { -ry } else { ry }
+  let cos_rot = @math.cos(rotation)
+  let sin_rot = @math.sin(rotation)
+  let qx = rx_abs * @math.cos(start_angle)
+  let qy = ry_abs * @math.sin(start_angle)
+  let sx = cx + qx * cos_rot - qy * sin_rot
+  let sy = cy + qx * sin_rot + qy * cos_rot
+  self.commands.push(PathCmd::MoveTo(sx, sy))
+  emit_arc_cubics(
+    self,
+    cx,
+    cy,
+    rx_abs,
+    ry_abs,
+    rotation,
+    start_angle,
+    end_angle,
+    counterclockwise,
+  )
+}
+
+///|
 /// Approximate a circular arc with cubic Beziers of at most 90° per segment.
-/// Uses the standard control-point distance `k = 4 * tan(delta/4) / 3`.
-///
 /// Angles are in radians, measured from the +X axis. The arc is traversed
 /// counter-clockwise when `counterclockwise=true`, clockwise otherwise
-/// (matching HTML Canvas semantics). If `start_angle == end_angle`, only a
-/// `MoveTo` to the start point is emitted; no cubic segments are appended.
+/// (matching HTML Canvas semantics).
 pub fn Path2D::arc(
   self : Path2D,
   cx : Double,
@@ -209,53 +243,16 @@ pub fn Path2D::arc(
   end_angle : Double,
   counterclockwise? : Bool = false,
 ) -> Unit {
-  let tau = 2.0 * @math.PI
-  let half_pi = @math.PI / 2.0
-  let a0 = start_angle
-  let mut a1 = end_angle
-  if counterclockwise {
-    // Ensure a1 < a0 for CCW drawing.
-    while a1 > a0 {
-      a1 = a1 - tau
-    }
-  } else {
-    while a1 < a0 {
-      a1 = a1 + tau
-    }
-  }
-  let x0 = cx + radius * @math.cos(a0)
-  let y0 = cy + radius * @math.sin(a0)
-  self.commands.push(PathCmd::MoveTo(x0, y0))
-  let step = if counterclockwise { -half_pi } else { half_pi }
-  let mut a = a0
-  // Emit ≤ 90° cubic segments until we reach or pass a1.
-  while (!counterclockwise && a < a1) || (counterclockwise && a > a1) {
-    let next = if counterclockwise {
-      if a + step < a1 {
-        a1
-      } else {
-        a + step
-      }
-    } else if a + step > a1 {
-      a1
-    } else {
-      a + step
-    }
-    let delta = next - a
-    let k = 4.0 / 3.0 * @math.tan(delta / 4.0)
-    let cos_a = @math.cos(a)
-    let sin_a = @math.sin(a)
-    let cos_n = @math.cos(next)
-    let sin_n = @math.sin(next)
-    let p1x = cx + radius * (cos_a - k * sin_a)
-    let p1y = cy + radius * (sin_a + k * cos_a)
-    let p2x = cx + radius * (cos_n + k * sin_n)
-    let p2y = cy + radius * (sin_n - k * cos_n)
-    let p3x = cx + radius * cos_n
-    let p3y = cy + radius * sin_n
-    self.commands.push(PathCmd::CubicTo(p1x, p1y, p2x, p2y, p3x, p3y))
-    a = next
-  }
+  self.ellipse(
+    cx,
+    cy,
+    radius,
+    radius,
+    0.0,
+    start_angle,
+    end_angle,
+    counterclockwise~,
+  )
 }
 
 ///|

@@ -9,10 +9,10 @@ pub struct Matrix2D {
   d : Double
   e : Double
   f : Double
-} derive(Eq)
+} derive(Eq, @debug.Debug)
 
 ///|
-pub impl Show for Matrix2D with output(self, logger) {
+pub impl Show for Matrix2D with fn output(self, logger) {
   logger.write_string("Matrix2D { a: ")
   logger.write_object(self.a)
   logger.write_string(", b: ")

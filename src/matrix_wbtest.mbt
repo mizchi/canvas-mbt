@@ -1,13 +1,13 @@
 ///|
 test "identity transforms point unchanged" {
   let m = Matrix2D::identity()
-  inspect(m.transform_point(3.0, 4.0), content="(3, 4)")
+  @debug.debug_inspect(m.transform_point(3.0, 4.0), content="(3, 4)")
 }
 
 ///|
 test "translate transforms origin" {
   let m = Matrix2D::identity().translate(5.0, 7.0)
-  inspect(m.transform_point(0.0, 0.0), content="(5, 7)")
+  @debug.debug_inspect(m.transform_point(0.0, 0.0), content="(5, 7)")
 }
 
 ///|
@@ -16,7 +16,7 @@ test "scale then translate" {
   // multiply post-multiplies, so the scale column pre-multiplies the
   // translation (e, f): e = 1 * 2 = 2, f = 1 * 3 = 3. Applied to (0, 0) the
   // point maps to (e, f) = (2, 3).
-  inspect(m.transform_point(0.0, 0.0), content="(2, 3)")
+  @debug.debug_inspect(m.transform_point(0.0, 0.0), content="(2, 3)")
 }
 
 ///|
@@ -33,7 +33,10 @@ test "rotate 90 degrees" {
 ///|
 test "identity inverts to identity" {
   let inv = Matrix2D::identity().invert()
-  inspect(inv, content="Some(Matrix2D { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 })")
+  @debug.debug_inspect(
+    inv,
+    content="Some({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 })",
+  )
 }
 
 ///|
@@ -62,7 +65,7 @@ test "translate+scale round-trips" {
 ///|
 test "singular matrix has no inverse" {
   let m = Matrix2D::identity().scale(0.0, 0.0)
-  inspect(m.invert(), content="None")
+  @debug.debug_inspect(m.invert(), content="None")
 }
 
 ///|

@@ -9,7 +9,7 @@ pub struct Color {
 } derive(Eq)
 
 ///|
-pub impl Show for Color with output(self, logger) {
+pub impl Show for Color with fn output(self, logger) {
   logger.write_string("Color { r: ")
   logger.write_object(self.r)
   logger.write_string(", g: ")
@@ -52,7 +52,7 @@ pub suberror ColorParseError {
 }
 
 ///|
-pub impl Show for ColorParseError with output(self, logger) {
+pub impl Show for ColorParseError with fn output(self, logger) {
   let ColorParseError(msg) = self
   logger.write_string("ColorParseError(")
   logger.write_string(msg)

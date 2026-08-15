@@ -12,7 +12,7 @@ pub struct ClipMask {
 } derive(Eq)
 
 ///|
-pub impl Show for ClipMask with output(self, logger) {
+pub impl Show for ClipMask with fn output(self, logger) {
   logger.write_string("ClipMask { width: ")
   logger.write_object(self.width)
   logger.write_string(", height: ")

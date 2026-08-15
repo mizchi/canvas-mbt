@@ -10,7 +10,7 @@ pub enum PathCmd {
 } derive(Eq)
 
 ///|
-pub impl Show for PathCmd with output(self, logger) {
+pub impl Show for PathCmd with fn output(self, logger) {
   match self {
     MoveTo(x, y) => {
       logger.write_string("MoveTo(")

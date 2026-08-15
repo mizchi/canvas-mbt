@@ -304,17 +304,17 @@ test "dash_polylines simple line offset 0" {
   // Expect 3 "on" segments at [0..2], [4..6], [8..10].
   inspect(result.length(), content="3")
   inspect(result[0].length(), content="2")
-  inspect(result[0][0], content="(0, 0)")
-  inspect(result[0][1], content="(2, 0)")
-  inspect(result[1][0], content="(4, 0)")
-  inspect(
+  @debug.debug_inspect(result[0][0], content="(0, 0)")
+  @debug.debug_inspect(result[0][1], content="(2, 0)")
+  @debug.debug_inspect(result[1][0], content="(4, 0)")
+  @debug.debug_inspect(
     result[1][1],
     content=(
       #|(6.000000000000001, 0)
     ),
   )
-  inspect(result[2][0], content="(8, 0)")
-  inspect(result[2][1], content="(10, 0)")
+  @debug.debug_inspect(result[2][0], content="(8, 0)")
+  @debug.debug_inspect(result[2][1], content="(10, 0)")
 }
 
 ///|
@@ -326,17 +326,17 @@ test "dash_polylines phase offset shifts start" {
   // So result is 3 polylines: [0..1], [3..5], [7..9].
   let result = dash_polylines(polylines, [2.0, 2.0], 1.0)
   inspect(result.length(), content="3")
-  inspect(result[0][0], content="(0, 0)")
-  inspect(result[0][1], content="(1, 0)")
-  inspect(
+  @debug.debug_inspect(result[0][0], content="(0, 0)")
+  @debug.debug_inspect(result[0][1], content="(1, 0)")
+  @debug.debug_inspect(
     result[1][0],
     content=(
       #|(3.0000000000000004, 0)
     ),
   )
-  inspect(result[1][1], content="(5, 0)")
-  inspect(result[2][0], content="(7, 0)")
-  inspect(result[2][1], content="(9, 0)")
+  @debug.debug_inspect(result[1][1], content="(5, 0)")
+  @debug.debug_inspect(result[2][0], content="(7, 0)")
+  @debug.debug_inspect(result[2][1], content="(9, 0)")
 }
 
 ///|
@@ -350,7 +350,7 @@ test "dash_polylines multi-segment L shape" {
   let result = dash_polylines(polylines, [3.0, 2.0], 0.0)
   inspect(result.length() >= 2, content="true")
   // First on polyline starts at (0, 0).
-  inspect(result[0][0], content="(0, 0)")
+  @debug.debug_inspect(result[0][0], content="(0, 0)")
 }
 
 ///|
@@ -363,10 +363,10 @@ test "dash_polylines per-sub-polyline phase reset" {
   ]
   let result = dash_polylines(polylines, [2.0, 2.0], 0.0)
   inspect(result.length(), content="2")
-  inspect(result[0][0], content="(0, 0)")
-  inspect(result[0][1], content="(2, 0)")
-  inspect(result[1][0], content="(0, 10)")
-  inspect(result[1][1], content="(2, 10)")
+  @debug.debug_inspect(result[0][0], content="(0, 0)")
+  @debug.debug_inspect(result[0][1], content="(2, 0)")
+  @debug.debug_inspect(result[1][0], content="(0, 10)")
+  @debug.debug_inspect(result[1][1], content="(2, 10)")
 }
 
 ///|

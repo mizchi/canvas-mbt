@@ -1,13 +1,14 @@
 import {
-  "mizchi/font" @font,
-  "mizchi/image" @image,
+  "mizchi/font",
+  "mizchi/image",
   "moonbitlang/core/bench",
+  "moonbitlang/core/debug",
   "moonbitlang/core/math",
   "moonbitlang/core/string",
 }
 
 import {
-  "mizchi/pixelmatch" @pixelmatch,
-  "moonbitlang/x/fs" @fs,
-  "moonbitlang/x/sys" @sys,
+  "mizchi/pixelmatch",
+  "moonbitlang/core/env",
+  "moonbitlang/x/fs",
 } for "test"

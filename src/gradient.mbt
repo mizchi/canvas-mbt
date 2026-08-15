@@ -11,12 +11,26 @@ pub fn ColorStop::new(offset : Double, color : Color) -> ColorStop {
 }
 
 ///|
-pub impl Show for ColorStop with output(self, logger) {
+pub impl Show for ColorStop with fn output(self, logger) {
   logger.write_string("ColorStop { offset: ")
   logger.write_object(self.offset)
   logger.write_string(", color: ")
   self.color.output(logger)
   logger.write_string(" }")
+}
+
+///|
+fn color_stops_to_string(stops : Array[ColorStop]) -> String {
+  let buffer = StringBuilder::new()
+  buffer.write_string("[")
+  for index, stop in stops {
+    if index > 0 {
+      buffer.write_string(", ")
+    }
+    buffer.write_string(stop.to_string())
+  }
+  buffer.write_string("]")
+  buffer.to_string()
 }
 
 ///|
@@ -32,7 +46,7 @@ pub struct LinearGradient {
 } derive(Eq)
 
 ///|
-pub impl Show for LinearGradient with output(self, logger) {
+pub impl Show for LinearGradient with fn output(self, logger) {
   logger.write_string("LinearGradient { x0: ")
   logger.write_object(self.x0)
   logger.write_string(", y0: ")
@@ -42,7 +56,7 @@ pub impl Show for LinearGradient with output(self, logger) {
   logger.write_string(", y1: ")
   logger.write_object(self.y1)
   logger.write_string(", stops: ")
-  logger.write_object(self.stops)
+  logger.write_string(color_stops_to_string(self.stops))
   logger.write_string(" }")
 }
 
@@ -92,7 +106,7 @@ pub struct RadialGradient {
 } derive(Eq)
 
 ///|
-pub impl Show for RadialGradient with output(self, logger) {
+pub impl Show for RadialGradient with fn output(self, logger) {
   logger.write_string("RadialGradient { x0: ")
   logger.write_object(self.x0)
   logger.write_string(", y0: ")
@@ -106,7 +120,7 @@ pub impl Show for RadialGradient with output(self, logger) {
   logger.write_string(", r1: ")
   logger.write_object(self.r1)
   logger.write_string(", stops: ")
-  logger.write_object(self.stops)
+  logger.write_string(color_stops_to_string(self.stops))
   logger.write_string(" }")
 }
 
@@ -132,7 +146,7 @@ pub enum FillStyle {
 } derive(Eq)
 
 ///|
-pub impl Show for FillStyle with output(self, logger) {
+pub impl Show for FillStyle with fn output(self, logger) {
   match self {
     Solid(c) => {
       logger.write_string("Solid(")

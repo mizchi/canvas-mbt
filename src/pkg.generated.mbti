@@ -4,6 +4,7 @@ package "mizchi/canvas"
 import {
   "mizchi/font",
   "mizchi/image",
+  "moonbitlang/core/debug",
 }
 
 // Values
@@ -195,7 +196,7 @@ pub struct Matrix2D {
   d : Double
   e : Double
   f : Double
-} derive(Eq)
+} derive(Eq, @debug.Debug)
 pub fn Matrix2D::identity() -> Self
 pub fn Matrix2D::invert(Self) -> Self?
 pub fn Matrix2D::multiply(Self, Self) -> Self
@@ -271,4 +272,3 @@ pub impl Show for TextMetrics
 // Type aliases
 
 // Traits
-

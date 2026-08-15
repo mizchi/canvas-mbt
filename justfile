@@ -36,7 +36,7 @@ release-check: fmt info check test
 
 release-check-all:
     just release-check
-    just target=native check test
+    env -u SDKROOT -u DEVELOPER_DIR -u NIX_CFLAGS_COMPILE -u NIX_LDFLAGS CC=/usr/bin/clang just target=native check test
     just target=wasm-gc check test
 
 ci: fmt-check info-check check test

@@ -24,7 +24,10 @@ test "translate composes with scale" {
   let ctx = canvas.context()
   ctx.translate(2.0, 3.0)
   ctx.scale(2.0, 2.0)
-  inspect(ctx.state.transform.transform_point(1.0, 1.0), content="(4, 5)")
+  @debug.debug_inspect(
+    ctx.state.transform.transform_point(1.0, 1.0),
+    content="(4, 5)",
+  )
 }
 
 ///|

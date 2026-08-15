@@ -9,7 +9,7 @@ pub enum TextAlign {
 } derive(Eq)
 
 ///|
-pub impl Show for TextAlign with output(self, logger) {
+pub impl Show for TextAlign with fn output(self, logger) {
   match self {
     Start => logger.write_string("Start")
     End => logger.write_string("End")
@@ -43,7 +43,7 @@ pub enum TextBaseline {
 } derive(Eq)
 
 ///|
-pub impl Show for TextBaseline with output(self, logger) {
+pub impl Show for TextBaseline with fn output(self, logger) {
   match self {
     Alphabetic => logger.write_string("Alphabetic")
     Top => logger.write_string("Top")
@@ -73,7 +73,7 @@ pub(all) enum LineCap {
 } derive(Eq)
 
 ///|
-pub impl Show for LineCap with output(self, logger) {
+pub impl Show for LineCap with fn output(self, logger) {
   match self {
     Butt => logger.write_string("Butt")
     Round => logger.write_string("Round")
@@ -98,7 +98,7 @@ pub(all) enum LineJoin {
 } derive(Eq)
 
 ///|
-pub impl Show for LineJoin with output(self, logger) {
+pub impl Show for LineJoin with fn output(self, logger) {
   match self {
     Miter => logger.write_string("Miter")
     Round => logger.write_string("Round")

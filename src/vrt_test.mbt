@@ -23,7 +23,7 @@ fn assert_matches_golden(
 ) -> Unit raise {
   let golden_path = "fixtures/golden/" + name + ".png"
   let rendered_img = canvas.to_image_data()
-  match @sys.get_env_var("VRT_UPDATE") {
+  match @env.get_env_var("VRT_UPDATE") {
     Some("1") | Some("true") => {
       let png_bytes = @image.encode_png(rendered_img)
       @fs.write_bytes_to_file(golden_path, png_bytes)

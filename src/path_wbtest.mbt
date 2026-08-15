@@ -182,14 +182,14 @@ test "emit_arc_cubics: rotated ellipse endpoint" {
 ///|
 test "current_point: empty returns None" {
   let p = Path2D::new()
-  inspect(current_point(p), content="None")
+  @debug.debug_inspect(current_point(p), content="None")
 }
 
 ///|
 test "current_point: after MoveTo" {
   let p = Path2D::new()
   p.move_to(3.0, 4.0)
-  inspect(current_point(p), content="Some((3, 4))")
+  @debug.debug_inspect(current_point(p), content="Some((3, 4))")
 }
 
 ///|
@@ -198,7 +198,7 @@ test "current_point: after Close returns subpath start" {
   p.move_to(1.0, 2.0)
   p.line_to(3.0, 4.0)
   p.close()
-  inspect(current_point(p), content="Some((1, 2))")
+  @debug.debug_inspect(current_point(p), content="Some((1, 2))")
 }
 
 ///|
@@ -206,7 +206,7 @@ test "current_point: after CubicTo returns endpoint" {
   let p = Path2D::new()
   p.move_to(0.0, 0.0)
   p.bezier_curve_to(1.0, 2.0, 3.0, 4.0, 5.0, 6.0)
-  inspect(current_point(p), content="Some((5, 6))")
+  @debug.debug_inspect(current_point(p), content="Some((5, 6))")
 }
 
 ///|

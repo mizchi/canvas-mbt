@@ -8,7 +8,7 @@ pub struct TextMetrics {
 }
 
 ///|
-pub impl Show for TextMetrics with output(self, logger) {
+pub impl Show for TextMetrics with fn output(self, logger) {
   logger.write_string("TextMetrics { width: ")
   logger.write_object(self.width)
   logger.write_string(", ascent: ")

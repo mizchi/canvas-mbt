@@ -5,7 +5,7 @@ pub struct Context {
   mut state : DrawState
   stack : Array[DrawState]
   mut current_path : Path2D
-  glyph_cache : Map[Int, @font.GlyphBitmap]
+  glyph_cache : Map[Int32, @font.GlyphBitmap]
 }
 
 ///|
@@ -255,7 +255,7 @@ pub fn Context::arc(
   radius : Double,
   start_angle : Double,
   end_angle : Double,
-  counterclockwise? : Bool = false,
+  counterclockwise~ : Bool = false,
 ) -> Unit {
   self.current_path.arc(x, y, radius, start_angle, end_angle, counterclockwise~)
 }
@@ -320,9 +320,9 @@ pub fn Context::draw_image(
   image : @image.ImageData,
   dx : Double,
   dy : Double,
-  scale? : (Double, Double)? = None,
-  src_rect? : (Double, Double, Double, Double)? = None,
-  smoothing? : Bool = true,
+  scale~ : (Double, Double)? = None,
+  src_rect~ : (Double, Double, Double, Double)? = None,
+  smoothing~ : Bool = true,
 ) -> Unit {
   let (sx, sy, sw, sh) = match src_rect {
     Some((a, b, c, d)) => (a, b, c, d)
@@ -441,7 +441,7 @@ pub fn Context::ellipse(
   rotation : Double,
   start_angle : Double,
   end_angle : Double,
-  counterclockwise? : Bool = false,
+  counterclockwise~ : Bool = false,
 ) -> Unit {
   self.current_path.ellipse(
     x,

@@ -3,10 +3,10 @@ name = "mizchi/canvas"
 version = "0.9.1"
 
 import {
-  "mizchi/font@0.7.4",
-  "mizchi/image@0.4.3",
-  "moonbitlang/x@0.4.50",
-  "mizchi/pixelmatch@0.6.1",
+  "mizchi/font@0.8.0",
+  "mizchi/image@0.5.0",
+  "moonbitlang/x@0.5.9",
+  "mizchi/pixelmatch@0.6.2",
 }
 
 readme = "src/README.mbt.md"

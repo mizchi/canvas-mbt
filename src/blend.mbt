@@ -9,9 +9,9 @@
 /// - `src.a * coverage/256 * global_alpha <= 0` → early return.
 pub fn blend_over(
   pixels : FixedArray[Byte],
-  offset : Int,
+  offset : Int32,
   src : Color,
-  coverage : Int,
+  coverage : Int32,
   global_alpha : Double,
 ) -> Unit {
   if coverage == 0 {

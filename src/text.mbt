@@ -24,7 +24,7 @@ pub impl Show for TextMetrics with fn output(self, logger) {
 /// default of HTML canvas before a font is chosen).
 pub fn Context::measure_text(self : Context, text : String) -> TextMetrics {
   match self.state.font {
-    None => { width: 0.0, ascent: 0.0, descent: 0.0 }
+    None => { width: 0.0, ascent: 0.0, descent: 0.0, }
     Some(font) => {
       let size = self.state.font_size
       let width = font.measure_text(text, size)
@@ -33,7 +33,7 @@ pub fn Context::measure_text(self : Context, text : String) -> TextMetrics {
       // `font.descent` is typically negative in TTF metrics; invert to get a
       // positive "pixels below the baseline" value, as TextMetrics expects.
       let descent = -font.descent.to_double() / upem * size
-      { width, ascent, descent }
+      { width, ascent, descent, }
     }
   }
 }
@@ -42,7 +42,7 @@ pub fn Context::measure_text(self : Context, text : String) -> TextMetrics {
 /// Pixel advance (horizontal) for a single codepoint under the given font
 /// and size. Falls back to `0.0` when the glyph id is out of range of the
 /// `advance_widths` table (e.g. for unmapped codepoints).
-fn advance_for(font : @font.TTFont, cp : Int, size_px : Double) -> Double {
+fn advance_for(font : @font.TTFont, cp : Int32, size_px : Double) -> Double {
   let gid = font.glyph_index(cp)
   if gid >= font.advance_widths.length() {
     0.0
@@ -137,11 +137,11 @@ pub fn Context::fill_text(
 /// the glyph coverage so text respects the active clip region.
 fn blit_glyph(
   pixels : FixedArray[Byte],
-  canvas_w : Int,
-  canvas_h : Int,
+  canvas_w : Int32,
+  canvas_h : Int32,
   glyph : @font.GlyphBitmap,
-  dst_x : Int,
-  dst_y : Int,
+  dst_x : Int32,
+  dst_y : Int32,
   color : Color,
   global_alpha : Double,
   clip : ClipMask?,

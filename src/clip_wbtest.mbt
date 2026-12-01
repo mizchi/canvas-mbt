@@ -4,18 +4,8 @@ test "ClipMask::new defaults to fully visible" {
   inspect(m.width, content="4")
   inspect(m.height, content="4")
   inspect(m.data.length(), content="16")
-  inspect(
-    m.data[0],
-    content=(
-      #|b'\xFF'
-    ),
-  )
-  inspect(
-    m.data[15],
-    content=(
-      #|b'\xFF'
-    ),
-  )
+  inspect(m.data[0], content="255")
+  inspect(m.data[15], content="255")
 }
 
 ///|
@@ -24,8 +14,8 @@ test "ClipMask::clone is independent" {
   m.data[0] = b'\x80'
   let c = m.clone()
   m.data[0] = b'\x00'
-  inspect(c.data[0], content="b'\\x80'")
-  inspect(m.data[0], content="b'\\x00'")
+  inspect(c.data[0], content="128")
+  inspect(m.data[0], content="0")
 }
 
 ///|
@@ -42,21 +32,11 @@ test "intersect_clip multiplies pixel-wise" {
   b.data[3] = b'\xFF'
   intersect_clip(a, b)
   // 255 * 255 / 255 = 255
-  inspect(
-    a.data[0],
-    content=(
-      #|b'\xFF'
-    ),
-  )
+  inspect(a.data[0], content="255")
   // 255 * 128 / 255 = 128
-  inspect(a.data[1], content="b'\\x80'")
+  inspect(a.data[1], content="128")
   // 128 * 128 / 255 = 64 (0x40)
-  inspect(
-    a.data[2],
-    content=(
-      #|b'\x40'
-    ),
-  )
+  inspect(a.data[2], content="64")
   // 0 * anything = 0
-  inspect(a.data[3], content="b'\\x00'")
+  inspect(a.data[3], content="0")
 }

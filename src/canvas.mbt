@@ -7,20 +7,20 @@
 /// Internally stored as `FixedArray[Byte]` so `clear()` and raster writes can
 /// mutate in place. `to_image_data()` converts to a `Bytes` for output.
 pub struct Canvas {
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   pixels : FixedArray[Byte]
   antialias : Bool
 }
 
 ///|
 pub fn Canvas::new(
-  width : Int,
-  height : Int,
-  antialias? : Bool = true,
+  width : Int32,
+  height : Int32,
+  antialias~ : Bool = true,
 ) -> Canvas {
   let len = width * height * 4
-  { width, height, pixels: FixedArray::make(len, b'\x00'), antialias }
+  { width, height, pixels: FixedArray::make(len, b'\x00'), antialias, }
 }
 
 ///|
@@ -34,7 +34,7 @@ pub fn Canvas::clear(self : Canvas) -> Unit {
 pub fn Canvas::to_image_data(self : Canvas) -> @image.ImageData {
   let pixels = self.pixels
   let bytes = Bytes::makei(pixels.length(), fn(i) { pixels[i] })
-  { width: self.width, height: self.height, data: bytes }
+  { width: self.width, height: self.height, data: bytes, }
 }
 
 ///|

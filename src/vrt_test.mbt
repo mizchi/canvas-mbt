@@ -3,11 +3,11 @@
 /// `@pixelmatch.Image` (one `Int` per channel).
 fn image_data_to_pm(img : @image.ImageData) -> @pixelmatch.Image {
   let n = img.width * img.height * 4
-  let data : FixedArray[Int] = FixedArray::make(n, 0)
+  let data : FixedArray[Int32] = FixedArray::make(n, 0)
   for i in 0..<n {
     data[i] = img.data[i].to_int()
   }
-  { width: img.width, height: img.height, data }
+  { width: img.width, height: img.height, data, }
 }
 
 ///|
@@ -19,7 +19,7 @@ fn image_data_to_pm(img : @image.ImageData) -> @pixelmatch.Image {
 fn assert_matches_golden(
   canvas : @canvas.Canvas,
   name : String,
-  tolerance? : Int = 0,
+  tolerance~ : Int32 = 0,
 ) -> Unit raise {
   let golden_path = "fixtures/golden/" + name + ".png"
   let rendered_img = canvas.to_image_data()

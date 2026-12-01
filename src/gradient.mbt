@@ -1,13 +1,14 @@
 ///|
 /// A single color stop in a gradient. `offset` is in 0.0..=1.0.
+#derive(Eq)
 pub struct ColorStop {
   offset : Double
   color : Color
-} derive(Eq)
+}
 
 ///|
 pub fn ColorStop::new(offset : Double, color : Color) -> ColorStop {
-  { offset, color }
+  { offset, color, }
 }
 
 ///|
@@ -15,19 +16,19 @@ pub impl Show for ColorStop with fn output(self, logger) {
   logger.write_string("ColorStop { offset: ")
   logger.write_object(self.offset)
   logger.write_string(", color: ")
-  self.color.output(logger)
+  logger.write_object(self.color)
   logger.write_string(" }")
 }
 
 ///|
 fn color_stops_to_string(stops : Array[ColorStop]) -> String {
-  let buffer = StringBuilder::new()
+  let buffer = StringBuilder()
   buffer.write_string("[")
   for index, stop in stops {
     if index > 0 {
       buffer.write_string(", ")
     }
-    buffer.write_string(stop.to_string())
+    buffer.write_object(stop)
   }
   buffer.write_string("]")
   buffer.to_string()
@@ -37,13 +38,14 @@ fn color_stops_to_string(stops : Array[ColorStop]) -> String {
 /// Linear gradient from (x0, y0) to (x1, y1) in user space.
 /// Stops are sorted by `offset` at construction time; out-of-range t values
 /// clamp to the first/last color.
+#derive(Eq)
 pub struct LinearGradient {
   x0 : Double
   y0 : Double
   x1 : Double
   y1 : Double
   stops : Array[ColorStop]
-} derive(Eq)
+}
 
 ///|
 pub impl Show for LinearGradient with fn output(self, logger) {
@@ -89,12 +91,13 @@ pub fn LinearGradient::new(
   y1 : Double,
   stops~ : Array[ColorStop],
 ) -> LinearGradient {
-  { x0, y0, x1, y1, stops: sorted_stops(stops) }
+  { x0, y0, x1, y1, stops: sorted_stops(stops), }
 }
 
 ///|
 /// Radial gradient from circle (x0, y0, r0) to circle (x1, y1, r1) in user
 /// space. Matches HTML Canvas `createRadialGradient`.
+#derive(Eq)
 pub struct RadialGradient {
   x0 : Double
   y0 : Double
@@ -103,7 +106,7 @@ pub struct RadialGradient {
   y1 : Double
   r1 : Double
   stops : Array[ColorStop]
-} derive(Eq)
+}
 
 ///|
 pub impl Show for RadialGradient with fn output(self, logger) {
@@ -134,33 +137,34 @@ pub fn RadialGradient::new(
   r1 : Double,
   stops~ : Array[ColorStop],
 ) -> RadialGradient {
-  { x0, y0, r0, x1, y1, r1, stops: sorted_stops(stops) }
+  { x0, y0, r0, x1, y1, r1, stops: sorted_stops(stops), }
 }
 
 ///|
 /// A draw-time fill source — solid color or gradient.
+#derive(Eq)
 pub enum FillStyle {
   Solid(Color)
   Linear(LinearGradient)
   Radial(RadialGradient)
-} derive(Eq)
+}
 
 ///|
 pub impl Show for FillStyle with fn output(self, logger) {
   match self {
     Solid(c) => {
       logger.write_string("Solid(")
-      c.output(logger)
+      logger.write_object(c)
       logger.write_string(")")
     }
     Linear(g) => {
       logger.write_string("Linear(")
-      g.output(logger)
+      logger.write_object(g)
       logger.write_string(")")
     }
     Radial(g) => {
       logger.write_string("Radial(")
-      g.output(logger)
+      logger.write_object(g)
       logger.write_string(")")
     }
   }
@@ -216,7 +220,7 @@ pub fn interp_stops(stops : Array[ColorStop], t : Double) -> Color {
 
 ///|
 /// sRGB-space lerp between two channel values (0..=255) rounded to nearest.
-fn lerp_u8(a : Int, b : Int, u : Double) -> Int {
+fn lerp_u8(a : Int32, b : Int32, u : Double) -> Int32 {
   let af = a.to_double()
   let bf = b.to_double()
   (af * (1.0 - u) + bf * u + 0.5).to_int()

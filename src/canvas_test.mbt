@@ -6,7 +6,7 @@ test "Canvas::new allocates framebuffer" {
   // 4*4*4 = 64 bytes, all zero.
   let data = c.to_image_data().data
   inspect(data.length(), content="64")
-  inspect(data[0], content="b'\\x00'")
+  inspect(data[0], content="0")
 }
 
 ///|
@@ -14,7 +14,7 @@ test "Canvas::clear zeroes the buffer" {
   let c = @canvas.Canvas::new(2, 2)
   c.pixels[0] = b'\xFF'
   c.clear()
-  inspect(c.pixels[0], content="b'\\x00'")
+  inspect(c.pixels[0], content="0")
 }
 
 ///|
@@ -25,20 +25,10 @@ test "fill_rect writes red pixels" {
   ctx.fill_rect(1.0, 1.0, 2.0, 2.0)
   // center pixel (2, 2)
   let px = canvas.pixels
-  inspect(
-    px[(2 * 4 + 2) * 4],
-    content=(
-      #|b'\xFF'
-    ),
-  )
-  inspect(
-    px[(2 * 4 + 2) * 4 + 3],
-    content=(
-      #|b'\xFF'
-    ),
-  )
+  inspect(px[(2 * 4 + 2) * 4], content="255")
+  inspect(px[(2 * 4 + 2) * 4 + 3], content="255")
   // corner pixel (0, 0) untouched
-  inspect(px[0], content="b'\\x00'")
+  inspect(px[0], content="0")
 }
 
 ///|
@@ -53,14 +43,9 @@ test "clear_rect zeroes a region" {
   }
   let ctx = canvas.context()
   ctx.clear_rect(0.0, 0.0, 1.0, 1.0)
-  inspect(canvas.pixels[0], content="b'\\x00'")
-  inspect(canvas.pixels[3], content="b'\\x00'")
-  inspect(
-    canvas.pixels[(1 * 2 + 1) * 4],
-    content=(
-      #|b'\xFF'
-    ),
-  )
+  inspect(canvas.pixels[0], content="0")
+  inspect(canvas.pixels[3], content="0")
+  inspect(canvas.pixels[(1 * 2 + 1) * 4], content="255")
 }
 
 ///|
@@ -75,9 +60,9 @@ test "begin_path + line_to + fill renders a triangle" {
   ctx.close_path()
   ctx.fill()
   // (0,0) filled (blue) — check blue channel
-  inspect(canvas.pixels[2], content="b'\\xFF'")
+  inspect(canvas.pixels[2], content="255")
   // (7,7) not filled
-  inspect(canvas.pixels[(7 * 8 + 7) * 4 + 3], content="b'\\x00'")
+  inspect(canvas.pixels[(7 * 8 + 7) * 4 + 3], content="0")
 }
 
 ///|
@@ -104,19 +89,9 @@ test "existing set_fill_style with Color still works" {
   let ctx = canvas.context()
   ctx.set_fill_style(@canvas.Color::rgb(10, 20, 30))
   ctx.fill_rect(0.0, 0.0, 4.0, 4.0)
-  inspect(
-    canvas.pixels[0],
-    content=(
-      #|b'\x0A'
-    ),
-  )
-  inspect(canvas.pixels[1], content="b'\\x14'")
-  inspect(
-    canvas.pixels[2],
-    content=(
-      #|b'\x1E'
-    ),
-  )
+  inspect(canvas.pixels[0], content="10")
+  inspect(canvas.pixels[1], content="20")
+  inspect(canvas.pixels[2], content="30")
 }
 
 ///|
@@ -131,15 +106,10 @@ test "clip restricts fill_rect to clipped region" {
   // Fill the whole canvas.
   ctx.fill_rect(0.0, 0.0, 8.0, 8.0)
   // Inside the clip — red.
-  inspect(
-    canvas.pixels[(3 * 8 + 3) * 4],
-    content=(
-      #|b'\xFF'
-    ),
-  )
+  inspect(canvas.pixels[(3 * 8 + 3) * 4], content="255")
   // Outside the clip — untouched (black, alpha 0).
-  inspect(canvas.pixels[(0 * 8 + 0) * 4 + 3], content="b'\\x00'")
-  inspect(canvas.pixels[(7 * 8 + 7) * 4 + 3], content="b'\\x00'")
+  inspect(canvas.pixels[(0 * 8 + 0) * 4 + 3], content="0")
+  inspect(canvas.pixels[(7 * 8 + 7) * 4 + 3], content="0")
 }
 
 ///|
@@ -160,19 +130,9 @@ test "save + restore rolls back clip" {
   ctx.set_fill_style(@canvas.Color::rgb(0, 255, 0))
   ctx.fill_rect(0.0, 0.0, 8.0, 8.0)
   // Corner (0, 0) is now green.
-  inspect(
-    canvas.pixels[0 + 1],
-    content=(
-      #|b'\xFF'
-    ),
-  )
+  inspect(canvas.pixels[0 + 1], content="255")
   // Previously-clipped center (3, 3) is also green now.
-  inspect(
-    canvas.pixels[(3 * 8 + 3) * 4 + 1],
-    content=(
-      #|b'\xFF'
-    ),
-  )
+  inspect(canvas.pixels[(3 * 8 + 3) * 4 + 1], content="255")
 }
 
 ///|
@@ -188,9 +148,9 @@ test "clear_rect bypasses clip" {
   // Clear the full canvas — should zero everything, not just the clip region.
   ctx.clear_rect(0.0, 0.0, 4.0, 4.0)
   // Corner (0, 0) outside the clip — should be 0 (cleared despite clip).
-  inspect(canvas.pixels[0], content="b'\\x00'")
+  inspect(canvas.pixels[0], content="0")
   // Clip center (1, 1) — should also be 0.
-  inspect(canvas.pixels[(1 * 4 + 1) * 4], content="b'\\x00'")
+  inspect(canvas.pixels[(1 * 4 + 1) * 4], content="0")
 }
 
 ///|

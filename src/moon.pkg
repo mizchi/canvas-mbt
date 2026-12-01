@@ -1,7 +1,6 @@
 import {
   "mizchi/font",
   "mizchi/image",
-  "moonbitlang/core/bench",
   "moonbitlang/core/debug",
   "moonbitlang/core/math",
   "moonbitlang/core/string",
@@ -9,6 +8,7 @@ import {
 
 import {
   "mizchi/pixelmatch",
+  "moonbitlang/core/bench",
   "moonbitlang/core/env",
   "moonbitlang/x/fs",
 } for "test"

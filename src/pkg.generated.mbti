@@ -8,15 +8,15 @@ import {
 }
 
 // Values
-pub fn blend_over(FixedArray[Byte], Int, Color, Int, Double) -> Unit
+pub fn blend_over(FixedArray[Byte], Int32, Color, Int32, Double) -> Unit
 
-pub fn clear_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]]) -> Unit
+pub fn clear_polylines(FixedArray[Byte], Int32, Int32, Array[Array[(Double, Double)]]) -> Unit
 
 pub fn dash_polylines(Array[Array[(Double, Double)]], Array[Double], Double) -> Array[Array[(Double, Double)]]
 
-pub fn draw_image_raw(FixedArray[Byte], Int, Int, @image.ImageData, Double, Double, Double, Double, Double, Double, Double, Double, Matrix2D, Double, Bool) -> Unit
+pub fn draw_image_raw(FixedArray[Byte], Int32, Int32, @image.ImageData, Double, Double, Double, Double, Double, Double, Double, Double, Matrix2D, Double, Bool) -> Unit
 
-pub fn fill_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]], FillStyle, Matrix2D, ClipMask?, Double, Bool) -> Unit
+pub fn fill_polylines(FixedArray[Byte], Int32, Int32, Array[Array[(Double, Double)]], FillStyle, Matrix2D, ClipMask?, Double, Bool) -> Unit
 
 pub fn flatten(Array[PathCmd], Matrix2D, Double) -> Array[Array[(Double, Double)]]
 
@@ -30,7 +30,7 @@ pub fn sample_linear(LinearGradient, Double, Double) -> Color
 
 pub fn sample_radial(RadialGradient, Double, Double) -> Color
 
-pub fn stroke_polylines(FixedArray[Byte], Int, Int, Array[Array[(Double, Double)]], FillStyle, Double, LineCap, LineJoin, Matrix2D, ClipMask?, Double, Bool) -> Unit
+pub fn stroke_polylines(FixedArray[Byte], Int32, Int32, Array[Array[(Double, Double)]], FillStyle, Double, LineCap, LineJoin, Matrix2D, ClipMask?, Double, Bool) -> Unit
 
 // Errors
 pub suberror ColorParseError {
@@ -40,44 +40,47 @@ pub impl Show for ColorParseError
 
 // Types and methods
 pub struct Canvas {
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   pixels : FixedArray[Byte]
   antialias : Bool
 }
 pub fn Canvas::clear(Self) -> Unit
 pub fn Canvas::context(Self) -> Context
-pub fn Canvas::new(Int, Int, antialias? : Bool) -> Self
+pub fn Canvas::new(Int32, Int32, antialias? : Bool) -> Self
 pub fn Canvas::to_image_data(Self) -> @image.ImageData
 pub fn Canvas::to_png(Self) -> Bytes raise @image.EncodeError
 
+#derive(Eq)
 pub struct ClipMask {
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   data : FixedArray[Byte]
-} derive(Eq)
+}
 pub fn ClipMask::clone(Self) -> Self
-pub fn ClipMask::new(Int, Int) -> Self
+pub fn ClipMask::new(Int32, Int32) -> Self
 pub impl Show for ClipMask
 
+#derive(Eq)
 pub struct Color {
-  r : Int
-  g : Int
-  b : Int
+  r : Int32
+  g : Int32
+  b : Int32
   a : Double
-} derive(Eq)
+}
 pub fn Color::black() -> Self
 pub fn Color::parse(String) -> Self raise ColorParseError
-pub fn Color::rgb(Int, Int, Int) -> Self
-pub fn Color::rgba(Int, Int, Int, Double) -> Self
+pub fn Color::rgb(Int32, Int32, Int32) -> Self
+pub fn Color::rgba(Int32, Int32, Int32, Double) -> Self
 pub fn Color::transparent() -> Self
 pub fn Color::white() -> Self
 pub impl Show for Color
 
+#derive(Eq)
 pub struct ColorStop {
   offset : Double
   color : Color
-} derive(Eq)
+}
 pub fn ColorStop::new(Double, Color) -> Self
 pub impl Show for ColorStop
 
@@ -86,7 +89,7 @@ pub struct Context {
   mut state : DrawState
   stack : Array[DrawState]
   mut current_path : Path2D
-  glyph_cache : Map[Int, @font.GlyphBitmap]
+  glyph_cache : Map[Int32, @font.GlyphBitmap]
 }
 pub fn Context::arc(Self, Double, Double, Double, Double, Double, counterclockwise? : Bool) -> Unit
 pub fn Context::arc_to(Self, Double, Double, Double, Double, Double) -> Unit
@@ -153,42 +156,47 @@ pub struct DrawState {
 pub fn DrawState::default() -> Self
 pub fn DrawState::snapshot(Self) -> Self
 
+#derive(Eq)
 pub enum FillStyle {
   Solid(Color)
   Linear(LinearGradient)
   Radial(RadialGradient)
-} derive(Eq)
+}
 pub fn FillStyle::linear(LinearGradient) -> Self
 pub fn FillStyle::radial(RadialGradient) -> Self
 pub fn FillStyle::solid(Color) -> Self
 pub impl Show for FillStyle
 
+#derive(Eq)
 pub(all) enum LineCap {
   Butt
   Round
   Square
-} derive(Eq)
+}
 pub fn LineCap::all() -> Array[Self]
 pub impl Show for LineCap
 
+#derive(Eq)
 pub(all) enum LineJoin {
   Miter
   Round
   Bevel
-} derive(Eq)
+}
 pub fn LineJoin::all() -> Array[Self]
 pub impl Show for LineJoin
 
+#derive(Eq)
 pub struct LinearGradient {
   x0 : Double
   y0 : Double
   x1 : Double
   y1 : Double
   stops : Array[ColorStop]
-} derive(Eq)
+}
 pub fn LinearGradient::new(Double, Double, Double, Double, stops~ : Array[ColorStop]) -> Self
 pub impl Show for LinearGradient
 
+#derive(Eq, @debug.Debug)
 pub struct Matrix2D {
   a : Double
   b : Double
@@ -196,7 +204,7 @@ pub struct Matrix2D {
   d : Double
   e : Double
   f : Double
-} derive(Eq, @debug.Debug)
+}
 pub fn Matrix2D::identity() -> Self
 pub fn Matrix2D::invert(Self) -> Self?
 pub fn Matrix2D::multiply(Self, Self) -> Self
@@ -222,15 +230,17 @@ pub fn Path2D::quadratic_curve_to(Self, Double, Double, Double, Double) -> Unit
 pub fn Path2D::rect(Self, Double, Double, Double, Double) -> Unit
 pub fn Path2D::round_rect(Self, Double, Double, Double, Double, Array[Double]) -> Unit
 
+#derive(Eq)
 pub enum PathCmd {
   MoveTo(Double, Double)
   LineTo(Double, Double)
   QuadTo(Double, Double, Double, Double)
   CubicTo(Double, Double, Double, Double, Double, Double)
   Close
-} derive(Eq)
+}
 pub impl Show for PathCmd
 
+#derive(Eq)
 pub struct RadialGradient {
   x0 : Double
   y0 : Double
@@ -239,26 +249,28 @@ pub struct RadialGradient {
   y1 : Double
   r1 : Double
   stops : Array[ColorStop]
-} derive(Eq)
+}
 pub fn RadialGradient::new(Double, Double, Double, Double, Double, Double, stops~ : Array[ColorStop]) -> Self
 pub impl Show for RadialGradient
 
+#derive(Eq)
 pub enum TextAlign {
   Start
   End
   Left
   Right
   Center
-} derive(Eq)
+}
 pub fn TextAlign::all() -> Array[Self]
 pub impl Show for TextAlign
 
+#derive(Eq)
 pub enum TextBaseline {
   Alphabetic
   Top
   Middle
   Bottom
-} derive(Eq)
+}
 pub fn TextBaseline::all() -> Array[Self]
 pub impl Show for TextBaseline
 

@@ -5,11 +5,12 @@
 ///
 /// Stored on `DrawState.clip` lazily: canvases without clip keep
 /// `clip = None` and incur zero memory overhead.
+#derive(Eq)
 pub struct ClipMask {
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   data : FixedArray[Byte]
-} derive(Eq)
+}
 
 ///|
 pub impl Show for ClipMask with fn output(self, logger) {
@@ -24,9 +25,9 @@ pub impl Show for ClipMask with fn output(self, logger) {
 
 ///|
 /// Create a fully-visible mask (every byte == 255) at the given size.
-pub fn ClipMask::new(width : Int, height : Int) -> ClipMask {
+pub fn ClipMask::new(width : Int32, height : Int32) -> ClipMask {
   let n = width * height
-  { width, height, data: FixedArray::make(n, b'\xFF') }
+  { width, height, data: FixedArray::make(n, b'\xFF'), }
 }
 
 ///|
@@ -37,5 +38,5 @@ pub fn ClipMask::clone(self : ClipMask) -> ClipMask {
   for i in 0..<n {
     data[i] = self.data[i]
   }
-  { width: self.width, height: self.height, data }
+  { width: self.width, height: self.height, data, }
 }

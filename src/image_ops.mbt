@@ -9,8 +9,8 @@
 /// rectangle — acceptable for v0).
 pub fn draw_image_raw(
   pixels : FixedArray[Byte],
-  dst_w : Int,
-  dst_h : Int,
+  dst_w : Int32,
+  dst_h : Int32,
   src : @image.ImageData,
   dst_x : Double,
   dst_y : Double,
@@ -74,7 +74,7 @@ fn sample_nearest(img : @image.ImageData, u : Double, v : Double) -> Color {
     let g = img.data[o + 1].to_int()
     let b = img.data[o + 2].to_int()
     let a = img.data[o + 3].to_int().to_double() / 255.0
-    { r, g, b, a }
+    { r, g, b, a, }
   }
 }
 
@@ -117,5 +117,5 @@ fn sample_bilinear(img : @image.ImageData, u : Double, v : Double) -> Color {
   c01.b.to_double() * w01 +
   c11.b.to_double() * w11).to_int()
   let a = c00.a * w00 + c10.a * w10 + c01.a * w01 + c11.a * w11
-  { r, g, b, a }
+  { r, g, b, a, }
 }

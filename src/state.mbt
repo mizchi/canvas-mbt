@@ -1,12 +1,13 @@
 ///|
 /// Text alignment relative to the draw point.
+#derive(Eq)
 pub enum TextAlign {
   Start
   End
   Left
   Right
   Center
-} derive(Eq)
+}
 
 ///|
 pub impl Show for TextAlign with fn output(self, logger) {
@@ -35,12 +36,13 @@ pub fn TextAlign::all() -> Array[TextAlign] {
 
 ///|
 /// Vertical baseline to which text is anchored.
+#derive(Eq)
 pub enum TextBaseline {
   Alphabetic
   Top
   Middle
   Bottom
-} derive(Eq)
+}
 
 ///|
 pub impl Show for TextBaseline with fn output(self, logger) {
@@ -66,11 +68,12 @@ pub fn TextBaseline::all() -> Array[TextBaseline] {
 ///|
 /// Shape at the endpoints of a stroked path (and each dashed on-segment).
 /// Matches HTML Canvas `CanvasRenderingContext2D.lineCap`.
+#derive(Eq)
 pub(all) enum LineCap {
   Butt
   Round
   Square
-} derive(Eq)
+}
 
 ///|
 pub impl Show for LineCap with fn output(self, logger) {
@@ -91,11 +94,12 @@ pub fn LineCap::all() -> Array[LineCap] {
 ///|
 /// Shape at interior vertices (corners) of a stroked path. Matches HTML
 /// Canvas `CanvasRenderingContext2D.lineJoin`.
+#derive(Eq)
 pub(all) enum LineJoin {
   Miter
   Round
   Bevel
-} derive(Eq)
+}
 
 ///|
 pub impl Show for LineJoin with fn output(self, logger) {

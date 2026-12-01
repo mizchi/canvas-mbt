@@ -15,10 +15,10 @@ test "fill rect 1x1 at (0,0) without AA" {
     1.0,
     false,
   )
-  inspect(pixels[0], content="b'\\xFF'")
-  inspect(pixels[3], content="b'\\xFF'")
+  inspect(pixels[0], content="255")
+  inspect(pixels[3], content="255")
   // next pixel must remain clear
-  inspect(pixels[4], content="b'\\x00'")
+  inspect(pixels[4], content="0")
 }
 
 ///|
@@ -39,11 +39,11 @@ test "fill rect 2x2 at (1,1) without AA" {
     false,
   )
   // (1,1) green
-  inspect(pixels[(1 * 4 + 1) * 4 + 1], content="b'\\xFF'")
+  inspect(pixels[(1 * 4 + 1) * 4 + 1], content="255")
   // (2,2) green
-  inspect(pixels[(2 * 4 + 2) * 4 + 1], content="b'\\xFF'")
+  inspect(pixels[(2 * 4 + 2) * 4 + 1], content="255")
   // (0,0) untouched
-  inspect(pixels[0], content="b'\\x00'")
+  inspect(pixels[0], content="0")
 }
 
 ///|
@@ -115,8 +115,8 @@ test "linear gradient fill produces interpolated row" {
     [(0.0, 0.0), (8.0, 0.0), (8.0, 4.0), (0.0, 4.0), (0.0, 0.0)],
   ]
   let gradient = LinearGradient::new(0.0, 0.0, 8.0, 0.0, stops=[
-    { offset: 0.0, color: Color::rgb(255, 0, 0) },
-    { offset: 1.0, color: Color::rgb(0, 0, 255) },
+    { offset: 0.0, color: Color::rgb(255, 0, 0), },
+    { offset: 1.0, color: Color::rgb(0, 0, 255), },
   ])
   fill_polylines(
     pixels,
@@ -130,31 +130,11 @@ test "linear gradient fill produces interpolated row" {
     false,
   )
   // Left column is red, right column is blue.
-  inspect(
-    pixels[0],
-    content=(
-      #|b'\xEF'
-    ),
-  )
-  inspect(
-    pixels[2],
-    content=(
-      #|b'\x10'
-    ),
-  )
+  inspect(pixels[0], content="239")
+  inspect(pixels[2], content="16")
   let right_offset = (0 * 8 + 7) * 4
-  inspect(
-    pixels[right_offset],
-    content=(
-      #|b'\x10'
-    ),
-  )
-  inspect(
-    pixels[right_offset + 2],
-    content=(
-      #|b'\xEF'
-    ),
-  )
+  inspect(pixels[right_offset], content="16")
+  inspect(pixels[right_offset + 2], content="239")
 }
 
 ///|
@@ -164,8 +144,8 @@ test "radial gradient centered fill" {
     [(0.0, 0.0), (16.0, 0.0), (16.0, 16.0), (0.0, 16.0), (0.0, 0.0)],
   ]
   let gradient = RadialGradient::new(8.0, 8.0, 0.0, 8.0, 8.0, 8.0, stops=[
-    { offset: 0.0, color: Color::rgb(255, 255, 255) },
-    { offset: 1.0, color: Color::rgb(0, 0, 0) },
+    { offset: 0.0, color: Color::rgb(255, 255, 255), },
+    { offset: 1.0, color: Color::rgb(0, 0, 0), },
   ])
   fill_polylines(
     pixels,
@@ -180,13 +160,8 @@ test "radial gradient centered fill" {
   )
   // Center pixel (8, 8) should be nearly white, corner (0, 0) should be clamped to outer (black).
   let center_offset = (8 * 16 + 8) * 4
-  inspect(
-    pixels[center_offset],
-    content=(
-      #|b'\xE8'
-    ),
-  )
-  inspect(pixels[0], content="b'\\x00'")
+  inspect(pixels[center_offset], content="232")
+  inspect(pixels[0], content="0")
 }
 
 ///|
@@ -198,8 +173,8 @@ test "linear gradient under rotated CTM varies by row" {
   // Horizontal gradient in user space, rotated 90 degrees by the matrix,
   // so the rasterized output should vary vertically (row 0 vs row 15 differ).
   let gradient = LinearGradient::new(0.0, 0.0, 16.0, 0.0, stops=[
-    { offset: 0.0, color: Color::rgb(255, 0, 0) },
-    { offset: 1.0, color: Color::rgb(0, 255, 0) },
+    { offset: 0.0, color: Color::rgb(255, 0, 0), },
+    { offset: 1.0, color: Color::rgb(0, 255, 0), },
   ])
   let matrix = Matrix2D::identity()
     .translate(8.0, 8.0)
@@ -235,20 +210,10 @@ test "rasterize_clip fills rectangle AA off" {
   ]
   rasterize_clip(mask, polylines, false)
   // Inside (1,1), (2,2) should be 255.
-  inspect(
-    mask.data[1 * 4 + 1],
-    content=(
-      #|b'\xFF'
-    ),
-  )
-  inspect(
-    mask.data[2 * 4 + 2],
-    content=(
-      #|b'\xFF'
-    ),
-  )
+  inspect(mask.data[1 * 4 + 1], content="255")
+  inspect(mask.data[2 * 4 + 2], content="255")
   // Outside (0,0) stays 0.
-  inspect(mask.data[0], content="b'\\x00'")
+  inspect(mask.data[0], content="0")
 }
 
 ///|
@@ -408,11 +373,11 @@ test "square cap extends stroke past endpoint" {
   )
   // Pixel (2, 4) alpha byte.
   let idx_left = (4 * 16 + 2) * 4 + 3
-  inspect(pixels_butt[idx_left], content="b'\\x00'")
+  inspect(pixels_butt[idx_left], content="0")
   inspect(pixels_square[idx_left] > b'\x00', content="true")
   // Pixel (13, 4) alpha byte.
   let idx_right = (4 * 16 + 13) * 4 + 3
-  inspect(pixels_butt[idx_right], content="b'\\x00'")
+  inspect(pixels_butt[idx_right], content="0")
   inspect(pixels_square[idx_right] > b'\x00', content="true")
 }
 
@@ -420,7 +385,7 @@ test "square cap extends stroke past endpoint" {
 test "round cap is between butt and square in pixel extent" {
   let polylines : Array[Array[(Double, Double)]] = [[(4.0, 4.0), (12.0, 4.0)]]
   let caps = [LineCap::Butt, LineCap::Round, LineCap::Square]
-  let counts : Array[Int] = [0, 0, 0]
+  let counts : Array[Int32] = [0, 0, 0]
   for ci in 0..<caps.length() {
     let pixels = FixedArray::make(16 * 8 * 4, b'\x00')
     stroke_polylines(
@@ -516,7 +481,7 @@ test "round join fills outer corner smoothly" {
     [(4.0, 4.0), (20.0, 4.0), (4.0, 20.0)],
   ]
   let joins = [LineJoin::Miter, LineJoin::Round, LineJoin::Bevel]
-  let counts : Array[Int] = [0, 0, 0]
+  let counts : Array[Int32] = [0, 0, 0]
   for ji in 0..<joins.length() {
     let pixels = FixedArray::make(24 * 24 * 4, b'\x00')
     stroke_polylines(
@@ -604,7 +569,7 @@ test "half-integer vertical edge fills correct rows" {
   )
   inspect(pixels[(2 * 8 + 3) * 4 + 3] > b'\x00', content="true")
   inspect(pixels[(3 * 8 + 3) * 4 + 3] > b'\x00', content="true")
-  inspect(pixels[(4 * 8 + 3) * 4 + 3], content="b'\\x00'")
+  inspect(pixels[(4 * 8 + 3) * 4 + 3], content="0")
 }
 
 ///|
@@ -655,6 +620,6 @@ test "rasterize_clip AA skips sub-rows outside true edge range" {
   inspect(center < 200, content="true")
   // Row 4 must be empty — the rectangle is entirely above y=3.7.
   for x in 0..<8 {
-    inspect(mask.data[4 * 8 + x], content="b'\\x00'")
+    inspect(mask.data[4 * 8 + x], content="0")
   }
 }

@@ -2,6 +2,7 @@
 /// 2×3 affine transform matrix.
 /// Maps `(x, y)` -> `(a*x + c*y + e, b*x + d*y + f)`.
 /// Storage follows the Canvas2D convention `setTransform(a, b, c, d, e, f)`.
+#derive(Eq, @debug.Debug)
 pub struct Matrix2D {
   a : Double
   b : Double
@@ -9,7 +10,7 @@ pub struct Matrix2D {
   d : Double
   e : Double
   f : Double
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub impl Show for Matrix2D with fn output(self, logger) {
@@ -30,7 +31,7 @@ pub impl Show for Matrix2D with fn output(self, logger) {
 
 ///|
 pub fn Matrix2D::identity() -> Matrix2D {
-  { a: 1.0, b: 0.0, c: 0.0, d: 1.0, e: 0.0, f: 0.0 }
+  { a: 1.0, b: 0.0, c: 0.0, d: 1.0, e: 0.0, f: 0.0, }
 }
 
 ///|
@@ -42,7 +43,7 @@ pub fn Matrix2D::of(
   e : Double,
   f : Double,
 ) -> Matrix2D {
-  { a, b, c, d, e, f }
+  { a, b, c, d, e, f, }
 }
 
 ///|

@@ -1,13 +1,14 @@
 ///|
 /// A single command in a `Path2D`. Matches the subset of Canvas2D commands
 /// needed for fill and stroke.
+#derive(Eq)
 pub enum PathCmd {
   MoveTo(Double, Double)
   LineTo(Double, Double)
   QuadTo(Double, Double, Double, Double)
   CubicTo(Double, Double, Double, Double, Double, Double)
   Close
-} derive(Eq)
+}
 
 ///|
 pub impl Show for PathCmd with fn output(self, logger) {
@@ -65,7 +66,7 @@ pub struct Path2D {
 
 ///|
 pub fn Path2D::new() -> Path2D {
-  { commands: [] }
+  { commands: [], }
 }
 
 ///|
@@ -232,7 +233,7 @@ pub fn Path2D::ellipse(
   rotation : Double,
   start_angle : Double,
   end_angle : Double,
-  counterclockwise? : Bool = false,
+  counterclockwise~ : Bool = false,
 ) -> Unit {
   let rx_abs = if rx < 0.0 { -rx } else { rx }
   let ry_abs = if ry < 0.0 { -ry } else { ry }
@@ -472,7 +473,7 @@ pub fn Path2D::arc(
   radius : Double,
   start_angle : Double,
   end_angle : Double,
-  counterclockwise? : Bool = false,
+  counterclockwise~ : Bool = false,
 ) -> Unit {
   self.ellipse(
     cx,

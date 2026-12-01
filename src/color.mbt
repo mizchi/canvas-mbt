@@ -1,12 +1,13 @@
 ///|
 /// RGBA color in non-premultiplied form.
 /// r/g/b are integers in 0..=255, a is a Double in 0.0..=1.0.
+#derive(Eq)
 pub struct Color {
-  r : Int
-  g : Int
-  b : Int
+  r : Int32
+  g : Int32
+  b : Int32
   a : Double
-} derive(Eq)
+}
 
 ///|
 pub impl Show for Color with fn output(self, logger) {
@@ -22,28 +23,28 @@ pub impl Show for Color with fn output(self, logger) {
 }
 
 ///|
-pub fn Color::rgb(r : Int, g : Int, b : Int) -> Color {
-  { r, g, b, a: 1.0 }
+pub fn Color::rgb(r : Int32, g : Int32, b : Int32) -> Color {
+  { r, g, b, a: 1.0, }
 }
 
 ///|
-pub fn Color::rgba(r : Int, g : Int, b : Int, a : Double) -> Color {
-  { r, g, b, a }
+pub fn Color::rgba(r : Int32, g : Int32, b : Int32, a : Double) -> Color {
+  { r, g, b, a, }
 }
 
 ///|
 pub fn Color::black() -> Color {
-  { r: 0, g: 0, b: 0, a: 1.0 }
+  { r: 0, g: 0, b: 0, a: 1.0, }
 }
 
 ///|
 pub fn Color::white() -> Color {
-  { r: 255, g: 255, b: 255, a: 1.0 }
+  { r: 255, g: 255, b: 255, a: 1.0, }
 }
 
 ///|
 pub fn Color::transparent() -> Color {
-  { r: 0, g: 0, b: 0, a: 0.0 }
+  { r: 0, g: 0, b: 0, a: 0.0, }
 }
 
 ///|
@@ -60,7 +61,7 @@ pub impl Show for ColorParseError with fn output(self, logger) {
 }
 
 ///|
-fn hex_nibble(ch : Char) -> Int raise ColorParseError {
+fn hex_nibble(ch : Char) -> Int32 raise ColorParseError {
   let code = ch.to_int()
   if code >= 0x30 && code <= 0x39 {
     code - 0x30
@@ -74,7 +75,7 @@ fn hex_nibble(ch : Char) -> Int raise ColorParseError {
 }
 
 ///|
-fn char_at(src : String, i : Int) -> Char raise ColorParseError {
+fn char_at(src : String, i : Int32) -> Char raise ColorParseError {
   match src.get_char(i) {
     Some(c) => c
     None => raise ColorParseError("index out of bounds: " + src)
@@ -90,34 +91,34 @@ fn parse_hex(src : String) -> Color raise ColorParseError {
       let r = hex_nibble(char_at(src, 1)) * 17
       let g = hex_nibble(char_at(src, 2)) * 17
       let b = hex_nibble(char_at(src, 3)) * 17
-      { r, g, b, a: 1.0 }
+      { r, g, b, a: 1.0, }
     }
     5 => {
       let r = hex_nibble(char_at(src, 1)) * 17
       let g = hex_nibble(char_at(src, 2)) * 17
       let b = hex_nibble(char_at(src, 3)) * 17
       let a_i = hex_nibble(char_at(src, 4)) * 17
-      { r, g, b, a: a_i.to_double() / 255.0 }
+      { r, g, b, a: a_i.to_double() / 255.0, }
     }
     7 => {
       let r = hex_nibble(char_at(src, 1)) * 16 + hex_nibble(char_at(src, 2))
       let g = hex_nibble(char_at(src, 3)) * 16 + hex_nibble(char_at(src, 4))
       let b = hex_nibble(char_at(src, 5)) * 16 + hex_nibble(char_at(src, 6))
-      { r, g, b, a: 1.0 }
+      { r, g, b, a: 1.0, }
     }
     9 => {
       let r = hex_nibble(char_at(src, 1)) * 16 + hex_nibble(char_at(src, 2))
       let g = hex_nibble(char_at(src, 3)) * 16 + hex_nibble(char_at(src, 4))
       let b = hex_nibble(char_at(src, 5)) * 16 + hex_nibble(char_at(src, 6))
       let a_i = hex_nibble(char_at(src, 7)) * 16 + hex_nibble(char_at(src, 8))
-      { r, g, b, a: a_i.to_double() / 255.0 }
+      { r, g, b, a: a_i.to_double() / 255.0, }
     }
     _ => raise ColorParseError("unsupported hex length: " + src)
   }
 }
 
 ///|
-fn skip_ws(src : String, i : Int) -> Int {
+fn skip_ws(src : String, i : Int32) -> Int32 {
   let mut j = i
   let len = src.length()
   while j < len {
@@ -132,8 +133,8 @@ fn skip_ws(src : String, i : Int) -> Int {
 ///|
 fn parse_double_token(
   src : String,
-  start : Int,
-) -> (Double, Int) raise ColorParseError {
+  start : Int32,
+) -> (Double, Int32) raise ColorParseError {
   let mut i = skip_ws(src, start)
   let begin = i
   let len = src.length()
@@ -167,7 +168,11 @@ fn parse_double_token(
 }
 
 ///|
-fn expect_char(src : String, i : Int, ch : Char) -> Int raise ColorParseError {
+fn expect_char(
+  src : String,
+  i : Int32,
+  ch : Char,
+) -> Int32 raise ColorParseError {
   let j = skip_ws(src, i)
   match src.get_char(j) {
     Some(c) if c == ch => skip_ws(src, j + 1)
@@ -215,29 +220,29 @@ fn parse_rgb_like(
   if after_close != src.length() {
     raise ColorParseError("trailing garbage after ')' in color: " + src)
   }
-  { r: r.to_int(), g: g.to_int(), b: b.to_int(), a }
+  { r: r.to_int(), g: g.to_int(), b: b.to_int(), a, }
 }
 
 ///|
 fn named_color(name : String) -> Color? {
   match name {
-    "black" => Some({ r: 0, g: 0, b: 0, a: 1.0 })
-    "white" => Some({ r: 255, g: 255, b: 255, a: 1.0 })
-    "red" => Some({ r: 255, g: 0, b: 0, a: 1.0 })
-    "green" => Some({ r: 0, g: 128, b: 0, a: 1.0 })
-    "blue" => Some({ r: 0, g: 0, b: 255, a: 1.0 })
-    "yellow" => Some({ r: 255, g: 255, b: 0, a: 1.0 })
-    "cyan" => Some({ r: 0, g: 255, b: 255, a: 1.0 })
-    "magenta" => Some({ r: 255, g: 0, b: 255, a: 1.0 })
-    "gray" => Some({ r: 128, g: 128, b: 128, a: 1.0 })
-    "silver" => Some({ r: 192, g: 192, b: 192, a: 1.0 })
-    "maroon" => Some({ r: 128, g: 0, b: 0, a: 1.0 })
-    "olive" => Some({ r: 128, g: 128, b: 0, a: 1.0 })
-    "lime" => Some({ r: 0, g: 255, b: 0, a: 1.0 })
-    "teal" => Some({ r: 0, g: 128, b: 128, a: 1.0 })
-    "navy" => Some({ r: 0, g: 0, b: 128, a: 1.0 })
-    "purple" => Some({ r: 128, g: 0, b: 128, a: 1.0 })
-    "transparent" => Some({ r: 0, g: 0, b: 0, a: 0.0 })
+    "black" => Some({ r: 0, g: 0, b: 0, a: 1.0, })
+    "white" => Some({ r: 255, g: 255, b: 255, a: 1.0, })
+    "red" => Some({ r: 255, g: 0, b: 0, a: 1.0, })
+    "green" => Some({ r: 0, g: 128, b: 0, a: 1.0, })
+    "blue" => Some({ r: 0, g: 0, b: 255, a: 1.0, })
+    "yellow" => Some({ r: 255, g: 255, b: 0, a: 1.0, })
+    "cyan" => Some({ r: 0, g: 255, b: 255, a: 1.0, })
+    "magenta" => Some({ r: 255, g: 0, b: 255, a: 1.0, })
+    "gray" => Some({ r: 128, g: 128, b: 128, a: 1.0, })
+    "silver" => Some({ r: 192, g: 192, b: 192, a: 1.0, })
+    "maroon" => Some({ r: 128, g: 0, b: 0, a: 1.0, })
+    "olive" => Some({ r: 128, g: 128, b: 0, a: 1.0, })
+    "lime" => Some({ r: 0, g: 255, b: 0, a: 1.0, })
+    "teal" => Some({ r: 0, g: 128, b: 128, a: 1.0, })
+    "navy" => Some({ r: 0, g: 0, b: 128, a: 1.0, })
+    "purple" => Some({ r: 128, g: 0, b: 128, a: 1.0, })
+    "transparent" => Some({ r: 0, g: 0, b: 0, a: 0.0, })
     _ => None
   }
 }

@@ -1,13 +1,13 @@
 ///|
 /// Active edge record used by the scanline rasterizer.
 priv struct Edge {
-  y_top : Int
-  y_bot : Int
+  y_top : Int32
+  y_bot : Int32
   sy : Double
   ey : Double
   x : Double
   dx : Double
-  winding : Int
+  winding : Int32
 }
 
 ///|
@@ -29,7 +29,15 @@ fn build_edges(polylines : Array[Array[(Double, Double)]]) -> Array[Edge] {
           if y_top < y_bot {
             let slope = (ex - sx) / (ey - sy)
             let x_at_top = sx + slope * (y_top.to_double() - sy)
-            edges.push({ y_top, y_bot, sy, ey, x: x_at_top, dx: slope, winding })
+            edges.push({
+              y_top,
+              y_bot,
+              sy,
+              ey,
+              x: x_at_top,
+              dx: slope,
+              winding,
+            })
           }
         }
       }
@@ -44,8 +52,8 @@ fn build_edges(polylines : Array[Array[(Double, Double)]]) -> Array[Edge] {
 /// after inverse-transforming the pixel center into user space.
 pub fn fill_polylines(
   pixels : FixedArray[Byte],
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
   polylines : Array[Array[(Double, Double)]],
   style : FillStyle,
   matrix : Matrix2D,
@@ -81,7 +89,7 @@ pub fn fill_polylines(
   if y_max > height {
     y_max = height
   }
-  let active : Array[(Double, Int)] = []
+  let active : Array[(Double, Int32)] = []
   for y in y_min..<y_max {
     // Collect active edges and their x intersection at scanline center y+0.5.
     active.clear()
@@ -148,8 +156,8 @@ pub fn fill_polylines(
 /// `blend_over` as an integer 0..=256.
 fn fill_polylines_aa(
   pixels : FixedArray[Byte],
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
   polylines : Array[Array[(Double, Double)]],
   style : FillStyle,
   matrix : Matrix2D,
@@ -179,8 +187,8 @@ fn fill_polylines_aa(
     y_max = height
   }
   // Per-row coverage buffer reused across sub-rows.
-  let coverage : FixedArray[Int] = FixedArray::make(width, 0)
-  let active : Array[(Double, Int)] = []
+  let coverage : FixedArray[Int32] = FixedArray::make(width, 0)
+  let active : Array[(Double, Int32)] = []
   for y in y_min..<y_max {
     // Reset coverage row.
     for i in 0..<width {
@@ -312,8 +320,8 @@ fn resolve_color(
 /// limit of 10.0; past the limit, fall back to bevel.
 pub fn stroke_polylines(
   pixels : FixedArray[Byte],
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
   polylines : Array[Array[(Double, Double)]],
   style : FillStyle,
   line_width : Double,
@@ -539,8 +547,8 @@ pub fn stroke_polylines(
 /// zeros directly instead of calling `blend_over`.
 pub fn clear_polylines(
   pixels : FixedArray[Byte],
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
   polylines : Array[Array[(Double, Double)]],
 ) -> Unit {
   let edges = build_edges(polylines)
@@ -563,7 +571,7 @@ pub fn clear_polylines(
   if y_max > height {
     y_max = height
   }
-  let active : Array[(Double, Int)] = []
+  let active : Array[(Double, Int32)] = []
   for y in y_min..<y_max {
     active.clear()
     for e in edges {
@@ -686,8 +694,8 @@ pub fn rasterize_clip(
     y_max = height
   }
   if aa {
-    let coverage : FixedArray[Int] = FixedArray::make(width, 0)
-    let active : Array[(Double, Int)] = []
+    let coverage : FixedArray[Int32] = FixedArray::make(width, 0)
+    let active : Array[(Double, Int32)] = []
     for y in y_min..<y_max {
       for i in 0..<width {
         coverage[i] = 0
@@ -756,7 +764,7 @@ pub fn rasterize_clip(
       }
     }
   } else {
-    let active : Array[(Double, Int)] = []
+    let active : Array[(Double, Int32)] = []
     for y in y_min..<y_max {
       active.clear()
       for e in edges {

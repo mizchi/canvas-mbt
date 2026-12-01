@@ -1,6 +1,6 @@
 name = "mizchi/canvas"
 
-version = "0.9.1"
+version = "0.9.2"
 
 import {
   "mizchi/font@0.8.0",

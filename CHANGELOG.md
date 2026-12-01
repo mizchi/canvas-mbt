@@ -3,6 +3,10 @@
 All notable changes to `canvas-mbt` are documented here. Versions follow
 semver; tags match `vMAJOR.MINOR.PATCH`. Dates are UTC.
 
+## [0.9.2] - 2026-12-01
+
+- Restore builds and tests on MoonBit 1.0 RC1 for JS, native, and Wasm GC.
+
 ## [0.9.0] - 2026-04-12
 
 ### Added
